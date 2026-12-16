@@ -121,7 +121,7 @@ git tag v0.1.1 && git push origin v0.1.1
 | `assets/icon-square.svg` | 满幅不透明方形版（iOS 会给透明角铺黑底，所以单独一版） | `public/apple-touch-icon.png`、`public/favicon-32.png` |
 | `assets/tray.svg` | 菜单栏模板图（黑色 + 透明通道，深浅色自动适配） | `assets/trayTemplate.png`、`assets/trayTemplate@2x.png` |
 
-- 当前设计：白色手机 + 负空间麦克风，两侧声波，青绿 → 湖蓝 → 深蓝渐变底板。
+- 当前设计（早期 iOS 拟物风）：缝线皮革底板 + 拉丝铝机身与 Home 键 + 黑玻璃屏内的青玉麦克风 + 凝胶质感声波 + Aqua 弧形玻璃高光。
 - `npm run icons` 依赖本机 Chrome / Chromium（headless 截图渲染，可用 `CHROME_PATH` 指定）；需要 macOS 自带的 `sips` 缩小小尺寸。
 - 只换成品图也可以：直接覆盖 `assets/icon.png`（1024×1024 PNG，圆角、阴影都画在图里，主体约占 824×824）再执行 `npm run icon:icns`（`npm run dist` 会自动执行）。
 

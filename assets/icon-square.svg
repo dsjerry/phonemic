@@ -1,57 +1,208 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Phonemic 方形图标：iOS 会自己加圆角，所以满幅不透明 -->
   <defs>
-    <clipPath id="sqClip"><rect x="0" y="0" width="1024" height="1024"/></clipPath>
-    <linearGradient id="bg" x1="80" y1="40" x2="960" y2="990" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#18C7B4"/>
-      <stop offset="0.48" stop-color="#0E8BD3"/>
-      <stop offset="1" stop-color="#1B3FA6"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(250 200) rotate(48) scale(680 620)" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#B6FFF4" stop-opacity="0.5"/>
-      <stop offset="0.45" stop-color="#7EF0FF" stop-opacity="0.15"/>
-      <stop offset="1" stop-color="#7EF0FF" stop-opacity="0"/>
+    <path id="tileShape" d="M 924.00,512.00 L 923.90,619.65 L 923.60,654.01 L 923.10,678.95 L 922.39,699.21 L 921.48,716.53 L 920.37,731.81 L 919.06,745.54 L 917.54,758.06 L 915.81,769.57 L 913.88,780.24 L 911.73,790.18 L 909.36,799.49 L 906.79,808.23 L 903.99,816.47 L 900.96,824.24 L 897.71,831.58 L 894.23,838.53 L 890.51,845.11 L 886.55,851.34 L 882.34,857.24 L 877.87,862.83 L 873.14,868.13 L 868.13,873.14 L 862.83,877.87 L 857.24,882.34 L 851.34,886.55 L 845.11,890.51 L 838.53,894.23 L 831.58,897.71 L 824.24,900.96 L 816.47,903.99 L 808.23,906.79 L 799.49,909.36 L 790.18,911.73 L 780.24,913.88 L 769.57,915.81 L 758.06,917.54 L 745.54,919.06 L 731.81,920.37 L 716.53,921.48 L 699.21,922.39 L 678.95,923.10 L 654.01,923.60 L 619.65,923.90 L 512.00,924.00 L 404.35,923.90 L 369.99,923.60 L 345.05,923.10 L 324.79,922.39 L 307.47,921.48 L 292.19,920.37 L 278.46,919.06 L 265.94,917.54 L 254.43,915.81 L 243.76,913.88 L 233.82,911.73 L 224.51,909.36 L 215.77,906.79 L 207.53,903.99 L 199.76,900.96 L 192.42,897.71 L 185.47,894.23 L 178.89,890.51 L 172.66,886.55 L 166.76,882.34 L 161.17,877.87 L 155.87,873.14 L 150.86,868.13 L 146.13,862.83 L 141.66,857.24 L 137.45,851.34 L 133.49,845.11 L 129.77,838.53 L 126.29,831.58 L 123.04,824.24 L 120.01,816.47 L 117.21,808.23 L 114.64,799.49 L 112.27,790.18 L 110.12,780.24 L 108.19,769.57 L 106.46,758.06 L 104.94,745.54 L 103.63,731.81 L 102.52,716.53 L 101.61,699.21 L 100.90,678.95 L 100.40,654.01 L 100.10,619.65 L 100.00,512.00 L 100.10,404.35 L 100.40,369.99 L 100.90,345.05 L 101.61,324.79 L 102.52,307.47 L 103.63,292.19 L 104.94,278.46 L 106.46,265.94 L 108.19,254.43 L 110.12,243.76 L 112.27,233.82 L 114.64,224.51 L 117.21,215.77 L 120.01,207.53 L 123.04,199.76 L 126.29,192.42 L 129.77,185.47 L 133.49,178.89 L 137.45,172.66 L 141.66,166.76 L 146.13,161.17 L 150.86,155.87 L 155.87,150.86 L 161.17,146.13 L 166.76,141.66 L 172.66,137.45 L 178.89,133.49 L 185.47,129.77 L 192.42,126.29 L 199.76,123.04 L 207.53,120.01 L 215.77,117.21 L 224.51,114.64 L 233.82,112.27 L 243.76,110.12 L 254.43,108.19 L 265.94,106.46 L 278.46,104.94 L 292.19,103.63 L 307.47,102.52 L 324.79,101.61 L 345.05,100.90 L 369.99,100.40 L 404.35,100.10 L 512.00,100.00 L 619.65,100.10 L 654.01,100.40 L 678.95,100.90 L 699.21,101.61 L 716.53,102.52 L 731.81,103.63 L 745.54,104.94 L 758.06,106.46 L 769.57,108.19 L 780.24,110.12 L 790.18,112.27 L 799.49,114.64 L 808.23,117.21 L 816.47,120.01 L 824.24,123.04 L 831.58,126.29 L 838.53,129.77 L 845.11,133.49 L 851.34,137.45 L 857.24,141.66 L 862.83,146.13 L 868.13,150.86 L 873.14,155.87 L 877.87,161.17 L 882.34,166.76 L 886.55,172.66 L 890.51,178.89 L 894.23,185.47 L 897.71,192.42 L 900.96,199.76 L 903.99,207.53 L 906.79,215.77 L 909.36,224.51 L 911.73,233.82 L 913.88,243.76 L 915.81,254.43 L 917.54,265.94 L 919.06,278.46 L 920.37,292.19 L 921.48,307.47 L 922.39,324.79 L 923.10,345.05 L 923.60,369.99 L 923.90,404.35 Z"/>
+    <clipPath id="tileClip"><rect x="0" y="0" width="1024" height="1024"/></clipPath>
+    <clipPath id="screenClip"><rect x="396" y="296" width="232" height="430" rx="12"/></clipPath>
+
+    <radialGradient id="leatherBase" cx="0" cy="0" r="1" gradientTransform="translate(340 280) rotate(48) scale(620 560)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#247d7d"/>
+      <stop offset="0.45" stop-color="#115257"/>
+      <stop offset="0.8" stop-color="#082f37"/>
+      <stop offset="1" stop-color="#041c24"/>
     </radialGradient>
-    <radialGradient id="vignette" cx="0" cy="0" r="1" gradientTransform="translate(820 920) rotate(-35) scale(760 680)" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#0A1B5E" stop-opacity="0.45"/>
-      <stop offset="1" stop-color="#0A1B5E" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="phoneFill" x1="512" y1="244" x2="512" y2="780" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#DDF4FF"/>
+    <linearGradient id="rimGrad" x1="160" y1="140" x2="880" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a8f4e8" stop-opacity="0.55"/>
+      <stop offset="0.35" stop-color="#3c9a98" stop-opacity="0.25"/>
+      <stop offset="0.65" stop-color="#021419" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#001015" stop-opacity="0.85"/>
     </linearGradient>
-    <filter id="glyphShadow" x="-30%" y="-30%" width="160%" height="170%">
-      <feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#04206B" flood-opacity="0.38"/>
+    <filter id="leatherGrain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" seed="11" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.35" intercept="0"/></feComponentTransfer>
     </filter>
-    <mask id="phoneMask">
-      <rect x="386" y="244" width="252" height="536" rx="62" fill="#FFFFFF"/>
-      <rect x="474" y="286" width="76" height="12" rx="6" fill="#000000"/>
-      <rect x="469" y="386" width="86" height="168" rx="43" fill="#000000"/>
-      <path d="M 442 448 L 442 470 A 70 70 0 0 0 582 470 L 582 448" fill="none" stroke="#000000" stroke-width="17" stroke-linecap="round"/>
-      <rect x="503" y="540" width="18" height="42" fill="#000000"/>
-      <rect x="466" y="576" width="92" height="18" rx="9" fill="#000000"/>
-      <rect x="478" y="724" width="68" height="10" rx="5" fill="#000000"/>
-    </mask>
+    <filter id="leatherDye" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.4" intercept="0"/></feComponentTransfer>
+    </filter>
+    <linearGradient id="metalBody" x1="376" y1="228" x2="648" y2="796" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.22" stop-color="#e3eaef"/>
+      <stop offset="0.5" stop-color="#b3c3ce"/>
+      <stop offset="0.78" stop-color="#8b9eab"/>
+      <stop offset="1" stop-color="#667987"/>
+    </linearGradient>
+    <linearGradient id="metalRim" x1="376" y1="228" x2="648" y2="796" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="0.65" stop-color="#0a1820" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#041017" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="metalPart" x1="0" y1="430" x2="0" y2="610" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="#d8e4ea"/>
+      <stop offset="0.7" stop-color="#9eb2be"/>
+      <stop offset="1" stop-color="#62798a"/>
+    </linearGradient>
+    <linearGradient id="metalPartH" x1="430" y1="0" x2="594" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#dfe9ee"/>
+      <stop offset="0.6" stop-color="#a3b7c3"/>
+      <stop offset="0.85" stop-color="#d7e3e9"/>
+      <stop offset="1" stop-color="#6f8594"/>
+    </linearGradient>
+    <pattern id="brushed" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="none"/>
+      <rect y="0" width="6" height="1" fill="#0a1c26" opacity="0.08"/>
+      <rect y="3" width="6" height="1" fill="#ffffff" opacity="0.18"/>
+    </pattern>
+    <linearGradient id="screenGlass" x1="512" y1="296" x2="512" y2="726" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#123240"/>
+      <stop offset="0.4" stop-color="#0a202b"/>
+      <stop offset="1" stop-color="#04121a"/>
+    </linearGradient>
+    <radialGradient id="screenGlow" cx="0" cy="0" r="1" gradientTransform="translate(512 505) scale(160 170)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6cf5e3" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#1fb7b0" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#0a5a66" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="jade" x1="512" y1="402" x2="512" y2="546" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b6fff4"/>
+      <stop offset="0.22" stop-color="#4fe4d4"/>
+      <stop offset="0.6" stop-color="#18b5ad"/>
+      <stop offset="0.86" stop-color="#0d8b8b"/>
+      <stop offset="1" stop-color="#0a6b70"/>
+    </linearGradient>
+    <radialGradient id="jadeSpec" cx="0" cy="0" r="1" gradientTransform="translate(494 430) rotate(78) scale(26 66)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="waveGrad" x1="0" y1="300" x2="0" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.38" stop-color="#f2fffd"/>
+      <stop offset="0.72" stop-color="#b8f0e9"/>
+      <stop offset="1" stop-color="#63cbc6"/>
+    </linearGradient>
+    <filter id="tileShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#001018" flood-opacity="0.45"/>
+    </filter>
+    <filter id="phoneShadow" x="-35%" y="-25%" width="170%" height="160%">
+      <feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#00121a" flood-opacity="0.6"/>
+    </filter>
+    <filter id="softBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
   </defs>
 
-  <g clip-path="url(#sqClip)">
-    <rect x="0" y="0" width="1024" height="1024" fill="url(#bg)"/>
-    <rect x="0" y="0" width="1024" height="1024" fill="url(#glow)"/>
-    <rect x="0" y="0" width="1024" height="1024" fill="url(#vignette)"/>
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#leatherBase)"/>
+  <g clip-path="url(#tileClip)">
+    <rect x="0" y="0" width="1024" height="1024" filter="url(#leatherDye)" opacity="0.14" style="mix-blend-mode:overlay"/>
+    <rect x="0" y="0" width="1024" height="1024" filter="url(#leatherGrain)" opacity="0.4" style="mix-blend-mode:overlay"/>
+    <ellipse cx="360" cy="160" rx="420" ry="190" fill="#9ff5e6" opacity="0.10"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M 984.00,512.00 L 983.88,635.33 L 983.54,674.70 L 982.96,703.27 L 982.16,726.47 L 981.12,746.32 L 979.85,763.82 L 978.34,779.55 L 976.60,793.89 L 974.62,807.08 L 972.40,819.30 L 969.94,830.69 L 967.23,841.36 L 964.28,851.37 L 961.07,860.81 L 957.61,869.71 L 953.89,878.12 L 949.90,886.08 L 945.64,893.62 L 941.10,900.76 L 936.27,907.52 L 931.15,913.93 L 925.73,919.99 L 919.99,925.73 L 913.93,931.15 L 907.52,936.27 L 900.76,941.10 L 893.62,945.64 L 886.08,949.90 L 878.12,953.89 L 869.71,957.61 L 860.81,961.07 L 851.37,964.28 L 841.36,967.23 L 830.69,969.94 L 819.30,972.40 L 807.08,974.62 L 793.89,976.60 L 779.55,978.34 L 763.82,979.85 L 746.32,981.12 L 726.47,982.16 L 703.27,982.96 L 674.70,983.54 L 635.33,983.88 L 512.00,984.00 L 388.67,983.88 L 349.30,983.54 L 320.73,982.96 L 297.53,982.16 L 277.68,981.12 L 260.18,979.85 L 244.45,978.34 L 230.11,976.60 L 216.92,974.62 L 204.70,972.40 L 193.31,969.94 L 182.64,967.23 L 172.63,964.28 L 163.19,961.07 L 154.29,957.61 L 145.88,953.89 L 137.92,949.90 L 130.38,945.64 L 123.24,941.10 L 116.48,936.27 L 110.07,931.15 L 104.01,925.73 L 98.27,919.99 L 92.85,913.93 L 87.73,907.52 L 82.90,900.76 L 78.36,893.62 L 74.10,886.08 L 70.11,878.12 L 66.39,869.71 L 62.93,860.81 L 59.72,851.37 L 56.77,841.36 L 54.06,830.69 L 51.60,819.30 L 49.38,807.08 L 47.40,793.89 L 45.66,779.55 L 44.15,763.82 L 42.88,746.32 L 41.84,726.47 L 41.04,703.27 L 40.46,674.70 L 40.12,635.33 L 40.00,512.00 L 40.12,388.67 L 40.46,349.30 L 41.04,320.73 L 41.84,297.53 L 42.88,277.68 L 44.15,260.18 L 45.66,244.45 L 47.40,230.11 L 49.38,216.92 L 51.60,204.70 L 54.06,193.31 L 56.77,182.64 L 59.72,172.63 L 62.93,163.19 L 66.39,154.29 L 70.11,145.88 L 74.10,137.92 L 78.36,130.38 L 82.90,123.24 L 87.73,116.48 L 92.85,110.07 L 98.27,104.01 L 104.01,98.27 L 110.07,92.85 L 116.48,87.73 L 123.24,82.90 L 130.38,78.36 L 137.92,74.10 L 145.88,70.11 L 154.29,66.39 L 163.19,62.93 L 172.63,59.72 L 182.64,56.77 L 193.31,54.06 L 204.70,51.60 L 216.92,49.38 L 230.11,47.40 L 244.45,45.66 L 260.18,44.15 L 277.68,42.88 L 297.53,41.84 L 320.73,41.04 L 349.30,40.46 L 388.67,40.12 L 512.00,40.00 L 635.33,40.12 L 674.70,40.46 L 703.27,41.04 L 726.47,41.84 L 746.32,42.88 L 763.82,44.15 L 779.55,45.66 L 793.89,47.40 L 807.08,49.38 L 819.30,51.60 L 830.69,54.06 L 841.36,56.77 L 851.37,59.72 L 860.81,62.93 L 869.71,66.39 L 878.12,70.11 L 886.08,74.10 L 893.62,78.36 L 900.76,82.90 L 907.52,87.73 L 913.93,92.85 L 919.99,98.27 L 925.73,104.01 L 931.15,110.07 L 936.27,116.48 L 941.10,123.24 L 945.64,130.38 L 949.90,137.92 L 953.89,145.88 L 957.61,154.29 L 961.07,163.19 L 964.28,172.63 L 967.23,182.64 L 969.94,193.31 L 972.40,204.70 L 974.62,216.92 L 976.60,230.11 L 978.34,244.45 L 979.85,260.18 L 981.12,277.68 L 982.16,297.53 L 982.96,320.73 L 983.54,349.30 L 983.88,388.67 Z" stroke="#001318" stroke-opacity="0.55" stroke-width="5" stroke-dasharray="17 14" transform="translate(0 3)"/>
+    <path d="M 984.00,512.00 L 983.88,635.33 L 983.54,674.70 L 982.96,703.27 L 982.16,726.47 L 981.12,746.32 L 979.85,763.82 L 978.34,779.55 L 976.60,793.89 L 974.62,807.08 L 972.40,819.30 L 969.94,830.69 L 967.23,841.36 L 964.28,851.37 L 961.07,860.81 L 957.61,869.71 L 953.89,878.12 L 949.90,886.08 L 945.64,893.62 L 941.10,900.76 L 936.27,907.52 L 931.15,913.93 L 925.73,919.99 L 919.99,925.73 L 913.93,931.15 L 907.52,936.27 L 900.76,941.10 L 893.62,945.64 L 886.08,949.90 L 878.12,953.89 L 869.71,957.61 L 860.81,961.07 L 851.37,964.28 L 841.36,967.23 L 830.69,969.94 L 819.30,972.40 L 807.08,974.62 L 793.89,976.60 L 779.55,978.34 L 763.82,979.85 L 746.32,981.12 L 726.47,982.16 L 703.27,982.96 L 674.70,983.54 L 635.33,983.88 L 512.00,984.00 L 388.67,983.88 L 349.30,983.54 L 320.73,982.96 L 297.53,982.16 L 277.68,981.12 L 260.18,979.85 L 244.45,978.34 L 230.11,976.60 L 216.92,974.62 L 204.70,972.40 L 193.31,969.94 L 182.64,967.23 L 172.63,964.28 L 163.19,961.07 L 154.29,957.61 L 145.88,953.89 L 137.92,949.90 L 130.38,945.64 L 123.24,941.10 L 116.48,936.27 L 110.07,931.15 L 104.01,925.73 L 98.27,919.99 L 92.85,913.93 L 87.73,907.52 L 82.90,900.76 L 78.36,893.62 L 74.10,886.08 L 70.11,878.12 L 66.39,869.71 L 62.93,860.81 L 59.72,851.37 L 56.77,841.36 L 54.06,830.69 L 51.60,819.30 L 49.38,807.08 L 47.40,793.89 L 45.66,779.55 L 44.15,763.82 L 42.88,746.32 L 41.84,726.47 L 41.04,703.27 L 40.46,674.70 L 40.12,635.33 L 40.00,512.00 L 40.12,388.67 L 40.46,349.30 L 41.04,320.73 L 41.84,297.53 L 42.88,277.68 L 44.15,260.18 L 45.66,244.45 L 47.40,230.11 L 49.38,216.92 L 51.60,204.70 L 54.06,193.31 L 56.77,182.64 L 59.72,172.63 L 62.93,163.19 L 66.39,154.29 L 70.11,145.88 L 74.10,137.92 L 78.36,130.38 L 82.90,123.24 L 87.73,116.48 L 92.85,110.07 L 98.27,104.01 L 104.01,98.27 L 110.07,92.85 L 116.48,87.73 L 123.24,82.90 L 130.38,78.36 L 137.92,74.10 L 145.88,70.11 L 154.29,66.39 L 163.19,62.93 L 172.63,59.72 L 182.64,56.77 L 193.31,54.06 L 204.70,51.60 L 216.92,49.38 L 230.11,47.40 L 244.45,45.66 L 260.18,44.15 L 277.68,42.88 L 297.53,41.84 L 320.73,41.04 L 349.30,40.46 L 388.67,40.12 L 512.00,40.00 L 635.33,40.12 L 674.70,40.46 L 703.27,41.04 L 726.47,41.84 L 746.32,42.88 L 763.82,44.15 L 779.55,45.66 L 793.89,47.40 L 807.08,49.38 L 819.30,51.60 L 830.69,54.06 L 841.36,56.77 L 851.37,59.72 L 860.81,62.93 L 869.71,66.39 L 878.12,70.11 L 886.08,74.10 L 893.62,78.36 L 900.76,82.90 L 907.52,87.73 L 913.93,92.85 L 919.99,98.27 L 925.73,104.01 L 931.15,110.07 L 936.27,116.48 L 941.10,123.24 L 945.64,130.38 L 949.90,137.92 L 953.89,145.88 L 957.61,154.29 L 961.07,163.19 L 964.28,172.63 L 967.23,182.64 L 969.94,193.31 L 972.40,204.70 L 974.62,216.92 L 976.60,230.11 L 978.34,244.45 L 979.85,260.18 L 981.12,277.68 L 982.16,297.53 L 982.96,320.73 L 983.54,349.30 L 983.88,388.67 Z" stroke="#cfeadd" stroke-opacity="0.45" stroke-width="4.5" stroke-dasharray="17 14"/>
   </g>
 
   <g transform="translate(512 512) scale(1.24) translate(-512 -512)">
-    <g filter="url(#glyphShadow)" fill="none" stroke="#FFFFFF" stroke-linecap="round">
-      <g>
-        <path d="M 653.2 341.0 A 190 190 0 0 1 653.2 595.0" stroke-width="34" opacity="0.92"/>
-        <path d="M 693.3 304.7 A 244 244 0 0 1 693.3 631.3" stroke-width="30" opacity="0.55"/>
-      </g>
-      <g transform="translate(1024 0) scale(-1 1)">
-        <path d="M 653.2 341.0 A 190 190 0 0 1 653.2 595.0" stroke-width="34" opacity="0.92"/>
-        <path d="M 693.3 304.7 A 244 244 0 0 1 693.3 631.3" stroke-width="30" opacity="0.55"/>
-      </g>
+  <!-- 声波（凝胶/珍珠质感，在手机后面） -->
+  <g fill="none" stroke-linecap="round">
+    <g>
+      <path d="M 653.2 341.0 A 190 190 0 0 1 653.2 595.0" stroke="#001318" stroke-opacity="0.55" stroke-width="38" transform="translate(0 8)" filter="url(#softBlur)"/>
+      <path d="M 653.2 341.0 A 190 190 0 0 1 653.2 595.0" stroke="url(#waveGrad)" stroke-width="34"/>
+      <path d="M 653.2 341.0 A 190 190 0 0 1 653.2 595.0" stroke="#ffffff" stroke-opacity="0.75" stroke-width="7" transform="translate(-3 -6)"/>
     </g>
-    <g filter="url(#glyphShadow)">
-      <rect x="386" y="244" width="252" height="536" rx="62" fill="url(#phoneFill)" mask="url(#phoneMask)"/>
+    <g opacity="0.88">
+      <path d="M 693.3 304.7 A 244 244 0 0 1 693.3 631.3" stroke="#001318" stroke-opacity="0.5" stroke-width="34" transform="translate(0 8)" filter="url(#softBlur)"/>
+      <path d="M 693.3 304.7 A 244 244 0 0 1 693.3 631.3" stroke="url(#waveGrad)" stroke-width="30"/>
+      <path d="M 693.3 304.7 A 244 244 0 0 1 693.3 631.3" stroke="#ffffff" stroke-opacity="0.7" stroke-width="6" transform="translate(-3 -6)"/>
     </g>
+    <g transform="translate(1024 0) scale(-1 1)">
+      <path d="M 653.2 341.0 A 190 190 0 0 1 653.2 595.0" stroke="#001318" stroke-opacity="0.55" stroke-width="38" transform="translate(0 8)" filter="url(#softBlur)"/>
+      <path d="M 653.2 341.0 A 190 190 0 0 1 653.2 595.0" stroke="url(#waveGrad)" stroke-width="34"/>
+      <path d="M 653.2 341.0 A 190 190 0 0 1 653.2 595.0" stroke="#ffffff" stroke-opacity="0.75" stroke-width="7" transform="translate(-3 -6)"/>
+    </g>
+    <g transform="translate(1024 0) scale(-1 1)" opacity="0.88">
+      <path d="M 693.3 304.7 A 244 244 0 0 1 693.3 631.3" stroke="#001318" stroke-opacity="0.5" stroke-width="34" transform="translate(0 8)" filter="url(#softBlur)"/>
+      <path d="M 693.3 304.7 A 244 244 0 0 1 693.3 631.3" stroke="url(#waveGrad)" stroke-width="30"/>
+      <path d="M 693.3 304.7 A 244 244 0 0 1 693.3 631.3" stroke="#ffffff" stroke-opacity="0.7" stroke-width="6" transform="translate(-3 -6)"/>
+    </g>
+  </g>
+
+  <!-- 铝金属手机机身 -->
+  <g filter="url(#phoneShadow)">
+    <rect x="376" y="228" width="272" height="568" rx="68" fill="url(#metalBody)"/>
+    <rect x="376" y="228" width="272" height="568" rx="68" fill="url(#brushed)" opacity="0.75"/>
+    <rect x="376" y="228" width="272" height="568" rx="68" fill="none" stroke="url(#metalRim)" stroke-width="6"/>
+    <rect x="381" y="233" width="262" height="558" rx="63" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="375" y="227" width="274" height="570" rx="69" fill="none" stroke="#13242e" stroke-opacity="0.8" stroke-width="3"/>
+  </g>
+  <rect x="470" y="258" width="84" height="13" rx="6.5" fill="#0a1b24" stroke="#5d7280" stroke-width="1.5"/>
+  <g fill="#41606e" opacity="0.9">
+    <circle cx="480" cy="264.5" r="1.6"/><circle cx="488" cy="264.5" r="1.6"/><circle cx="496" cy="264.5" r="1.6"/><circle cx="504" cy="264.5" r="1.6"/>
+    <circle cx="512" cy="264.5" r="1.6"/><circle cx="520" cy="264.5" r="1.6"/><circle cx="528" cy="264.5" r="1.6"/><circle cx="536" cy="264.5" r="1.6"/><circle cx="544" cy="264.5" r="1.6"/>
+  </g>
+  <circle cx="572" cy="264.5" r="5.5" fill="#08141b" stroke="#5d7280" stroke-width="1.2"/>
+  <circle cx="570.5" cy="263" r="1.6" fill="#5aa7d6" opacity="0.85"/>
+
+  <!-- 黑玻璃屏 -->
+  <rect x="394" y="294" width="236" height="434" rx="14" fill="#06151d"/>
+  <rect x="396" y="296" width="232" height="430" rx="12" fill="url(#screenGlass)"/>
+  <g clip-path="url(#screenClip)">
+    <circle cx="512" cy="505" r="155" fill="url(#screenGlow)"/>
+    <path d="M 300 380 L 560 260 L 660 300 L 360 470 Z" fill="#ffffff" opacity="0.055"/>
+    <path d="M 330 600 L 660 430 L 660 470 L 360 640 Z" fill="#ffffff" opacity="0.03"/>
+  </g>
+  <rect x="396" y="296" width="232" height="430" rx="12" fill="none" stroke="#000000" stroke-opacity="0.7" stroke-width="3"/>
+  <rect x="398" y="298" width="228" height="426" rx="10" fill="none" stroke="#9fd8d4" stroke-opacity="0.16" stroke-width="1.5"/>
+
+  <!-- 屏内麦克风：金属托架 + 底座 -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M 442 438 L 442 468 A 70 70 0 0 0 582 468 L 582 438" stroke="#001016" stroke-opacity="0.7" stroke-width="17" transform="translate(0 5)" filter="url(#softBlur)"/>
+    <path d="M 442 438 L 442 470 A 70 70 0 0 0 582 470 L 582 438" stroke="url(#metalPartH)" stroke-width="15"/>
+    <path d="M 442 438 L 442 470 A 70 70 0 0 0 582 470 L 582 438" stroke="#ffffff" stroke-opacity="0.65" stroke-width="4" transform="translate(-2 -3)"/>
+  </g>
+  <rect x="504" y="540" width="16" height="42" fill="url(#metalPart)" stroke="#06222c" stroke-width="2"/>
+  <rect x="466" y="576" width="92" height="18" rx="9" fill="url(#metalPart)" stroke="#06222c" stroke-width="2"/>
+  <rect x="468" y="578" width="88" height="6" rx="3" fill="#ffffff" opacity="0.45"/>
+
+  <!-- 屏内麦克风：青玉胶囊 -->
+  <g>
+    <rect x="471" y="404" width="82" height="146" rx="41" fill="#001016" opacity="0.65" transform="translate(0 6)" filter="url(#softBlur)"/>
+    <rect x="471" y="400" width="82" height="146" rx="41" fill="url(#jade)"/>
+    <rect x="471" y="400" width="82" height="146" rx="41" fill="url(#jadeSpec)"/>
+    <rect x="473" y="402" width="78" height="142" rx="39" fill="none" stroke="#d9fff9" stroke-opacity="0.55" stroke-width="2"/>
+    <g fill="#06454d" opacity="0.35">
+      <rect x="486" y="425" width="52" height="4.5" rx="2.25"/>
+      <rect x="486" y="445" width="52" height="4.5" rx="2.25"/>
+      <rect x="486" y="465" width="52" height="4.5" rx="2.25"/>
+      <rect x="486" y="485" width="52" height="4.5" rx="2.25"/>
+      <rect x="486" y="505" width="52" height="4.5" rx="2.25"/>
+    </g>
+    <g fill="#ffffff" opacity="0.28">
+      <rect x="486" y="426.5" width="52" height="1.6" rx="0.8"/>
+      <rect x="486" y="446.5" width="52" height="1.6" rx="0.8"/>
+      <rect x="486" y="466.5" width="52" height="1.6" rx="0.8"/>
+      <rect x="486" y="486.5" width="52" height="1.6" rx="0.8"/>
+      <rect x="486" y="506.5" width="52" height="1.6" rx="0.8"/>
+    </g>
+  </g>
+
+  <!-- Home 键 -->
+  <g>
+    <circle cx="512" cy="761" r="23" fill="#0a1a22" stroke="#4f6370" stroke-width="4"/>
+    <circle cx="512" cy="761" r="21" fill="#102832" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/>
+    <rect x="503" y="752" width="18" height="18" rx="4.5" fill="none" stroke="#93a9b6" stroke-opacity="0.6" stroke-width="2.5"/>
+    <path d="M 492 752 A 21 21 0 0 1 528 746" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  </g>
+
+  <g clip-path="url(#tileClip)">
+    <path d="M 0 0 L 1024 0 L 1024 430 C 780 570 244 570 0 430 Z" fill="#ffffff" opacity="0.07"/>
+    <path d="M 0 0 L 1024 0 L 1024 430 C 780 570 244 570 0 430 Z" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="3"/>
   </g>
 </svg>
