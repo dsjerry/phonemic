@@ -11,12 +11,15 @@
 | 启动时报 `EADDRINUSE` | [端口被占用](#端口被占用) |
 | 手机一直连不上 Mac | [手机连不上 Mac](#手机连不上-mac) |
 | 声音明显延迟、断断续续 | [延迟高或声音卡顿](#延迟高或声音卡顿) |
+| 打包版打不开、提示「已损坏」或「无法验证开发者」 | [打包版打不开](#打包版打不开) |
 
 ## 证书与 HTTPS
 
 浏览器只有在安全上下文里才允许 `getUserMedia`，所以手机必须用 `https://<局域网 IP>:8443/j/<配对码>` 打开页面，不能用 `http://`。
 
 **Chrome（Mac 本机，手动执行 `npm start` 时）**：首次打开 `https://localhost:8443/mac` 会显示「您的连接不是私密连接」，点「高级 → 继续前往 localhost（不安全）」。Electron 窗口不会出现这个提示，主进程只放行 `localhost` 的自签证书。
+
+**打包版（dmg）**：证书自动生成在 `~/Library/Application Support/Phonemic/certs`，不依赖源码目录。装了 mkcert 的应用会自动优先使用它（启动时会补上 `/opt/homebrew/bin`、`/usr/local/bin` 到 PATH）；想强制重新生成，退出应用、删除这个 `certs` 目录再启动即可。
 
 **iPhone（自签名证书）**：Safari 提示「此连接非私人连接」，点「显示详细信息 → 访问此网站」。如果之后 Safari 仍然拒绝授权麦克风、或者扫描后页面一直转圈，改用 mkcert：
 
@@ -132,6 +135,20 @@ npm run app -- --smoke
 ```
 
 输出 `SMOKE_OK {...}` 表示内嵌服务、页面加载、设备枚举与 `setSinkId` 都正常，其中 `outputs` 数组会列出 Electron 看到的输出设备名；如果里面有 `BlackHole 2ch` 而页面里没有，点页面上的 ↻ 刷新。
+
+## 打包版打不开
+
+打包版没有 Apple Developer ID 签名与公证，macOS 的 Gatekeeper 会拦截一次：
+
+1. 在「应用程序」里 **右键** `Phonemic.app` →「打开」→ 弹窗里再点「打开」。之后可以正常双击启动。
+2. 如果提示「`Phonemic.app` 已损坏，无法打开。您应该将它移到废纸篓」，这是下载隔离标记造成的，不是文件真的坏了：
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/Phonemic.app
+   ```
+
+3. 提示「需要 macOS 12 或更高版本」：升级系统；当前 dmg 只包含 Apple Silicon（arm64）版本，Intel Mac 需要按 README「打包」一节自行构建 x64。
+4. 启动后没有窗口：看菜单栏有没有 Phonemic 图标，点它 →「打开配对窗口」；关闭窗口只是隐藏，不会退出进程。
 
 ## 收集更多信息
 

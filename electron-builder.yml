@@ -1,0 +1,41 @@
+# electron-builder 配置：把 Electron 壳、服务端、页面和依赖打成一个 .app / .dmg
+# 只在 macOS 上执行（图标转换依赖 sips / iconutil，dmg 依赖 hdiutil）
+appId: cn.smalljerry.phonemic
+productName: Phonemic
+copyright: Copyright © 2026 dsjerry
+
+directories:
+  output: release
+  buildResources: build
+
+# 直接复用 node_modules 里已下载的 Electron，打包时不再联网下载
+electronDist: node_modules/electron/dist
+
+# 运行所需的最小文件集（node_modules 里的生产依赖会由 electron-builder 自动带上）
+files:
+  - electron/main.cjs
+  - dist/**
+  - public/**
+  - assets/**
+  - package.json
+
+asar: true
+
+mac:
+  target:
+    - target: dmg
+      arch:
+        - arm64
+  category: public.app-category.utilities
+  icon: build/icon.icns
+  darkModeSupport: true
+  # 不签名：本地构建没有 Developer ID，跳过签名可以避免打包失败
+  identity: null
+  minimumSystemVersion: "12.0"
+  extendInfo:
+    NSMicrophoneUsageDescription: Phonemic 需要读取音频设备信息，以便把手机声音输出到 BlackHole 等虚拟声卡。
+    NSLocalNetworkUsageDescription: Phonemic 在本机提供 HTTPS 服务，供同一 Wi-Fi 下的手机扫码连接。
+
+dmg:
+  title: Phonemic ${version}
+  artifactName: Phonemic-${version}-${arch}.${ext}

@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "description": "把手机变成这台 Mac 的麦克风 —— 局域网 WebRTC，音频不离开内网",
+  "author": "dsjerry",
+  "homepage": "https://github.com/dsjerry/phone-mic#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dsjerry/phone-mic.git"
+  },
   "type": "module",
   "main": "electron/main.cjs",
   "license": "MIT",
@@ -17,7 +23,10 @@
     "app": "electron electron/main.cjs",
     "icons": "node scripts/gen-icon.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
-    "e2e": "node scripts/e2e.mjs"
+    "e2e": "node scripts/e2e.mjs",
+    "icon:icns": "node scripts/make-icns.mjs",
+    "pack": "npm run build && npm run icon:icns && electron-builder --dir --mac",
+    "dist": "npm run build && npm run icon:icns && electron-builder --mac"
   },
   "dependencies": {
     "qrcode": "^1.5.4",
@@ -28,6 +37,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/ws": "^8.18.2",
     "electron": "44.4.3",
+    "electron-builder": "^26.18.0",
     "tsx": "^4.23.16",
     "typescript": "5.9.3"
   }

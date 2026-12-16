@@ -2,7 +2,7 @@
 /**
  * 生成应用图标与托盘图标（不依赖任何图形库，纯 Node 画 PNG）。
  * 输出：
- *   assets/icon.png              512×512 应用图标
+ *   assets/icon.png              1024×1024 应用图标（打包图标也由它生成）
  *   assets/trayTemplate.png      18×18  macOS 托盘模板图（黑 + alpha）
  *   assets/trayTemplate@2x.png   36×36
  *
@@ -146,7 +146,7 @@ function render(size, sampler, { ss = 4 } = {}) {
 }
 
 const files = [
-  ['icon.png', 512, sampleIcon],
+  ['icon.png', 1024, sampleIcon],
   ['trayTemplate.png', 18, sampleTray],
   ['trayTemplate@2x.png', 36, sampleTray],
 ];

@@ -16,25 +16,41 @@ macOS 上的 Mac mini 没有内置麦克风，视频会议只能外接耳麦。P
 
 | 依赖 | 说明 |
 | --- | --- |
-| macOS | Apple Silicon 或 Intel 均可，作为 Mac 端宿主 |
-| Node.js ≥ 20 | 运行服务端与 Electron 壳 |
+| macOS | 打包版目前只提供 Apple Silicon（arm64）；源码运行 Intel 也可以 |
+| Node.js ≥ 20 | 仅在从源码运行或打包时需要 |
 | [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole) | 虚拟声卡，会议软件从这里取声音：`brew install blackhole-2ch` |
 | 手机 | iPhone（Safari）或 Android（Chrome），与 Mac 在同一个 Wi-Fi |
 
-## 快速开始
+## 下载安装（dmg）
+
+1. 在 [Releases](https://github.com/dsjerry/phone-mic/releases) 下载最新的 `Phonemic-<版本>-arm64.dmg`。
+2. 双击打开 dmg，把 `Phonemic.app` 拖进「应用程序」。
+3. 首次启动：应用没有 Apple 公证签名，系统会拦截一次。在「应用程序」里右键 `Phonemic.app` →「打开」→ 再点「打开」；如果提示「已损坏，无法打开」，在终端执行一次：
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/Phonemic.app
+   ```
+
+4. 启动后菜单栏出现 Phonemic 图标，同时弹出配对窗口。打包版的证书自动生成在 `~/Library/Application Support/Phonemic/certs`。
+
+使用前仍需在 Mac 上装好 [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole)：`brew install blackhole-2ch`。
+
+## 使用步骤
+
+1. Mac 上弹出配对窗口，显示二维码和 6 位配对码。
+2. 手机扫码（iPhone 用 Safari，Android 用 Chrome），打开 `https://<局域网 IP>:8443/j/<配对码>`，点「开始传输」，允许麦克风权限。
+3. Mac 窗口右上角变成「已连接」，在「输出到」里选择 **BlackHole 2ch**。
+4. 在飞书 / Zoom 的音频设置里，把**麦克风**选成 **BlackHole 2ch**。
+
+关闭窗口只是隐藏到托盘，退出请点菜单栏图标 →「退出 Phonemic」。
+
+## 从源码运行
 
 ```bash
 npm install
 npm run build        # 编译 src/server → dist/server
 npm run app          # 启动 Electron：内嵌 HTTPS 服务 + 托盘常驻
 ```
-
-`npm run app` 之后：
-
-1. Mac 上弹出配对窗口，显示二维码和 6 位配对码。
-2. 手机扫码（iPhone 用 Safari，Android 用 Chrome），打开 `https://<局域网 IP>:8443/j/<配对码>`，点「开始传输」，允许麦克风权限。
-3. Mac 窗口右上角变成「已连接」，在「输出到」里选择 **BlackHole 2ch**。
-4. 在飞书 / Zoom 的音频设置里，把**麦克风**选成 **BlackHole 2ch**。
 
 不用 Electron 也可以只启动服务，再在 Chrome 打开 `https://localhost:8443/mac`：
 
@@ -43,11 +59,9 @@ npm start                  # 等价于 node dist/server/index.js
 npm start -- --port 8444   # 换端口
 ```
 
-关闭窗口只是隐藏到托盘，退出请点菜单栏图标 →「退出 Phonemic」。
-
 ## HTTPS 与手机信任
 
-`getUserMedia` 和 WebRTC 都要求安全上下文，所以手机必须通过 HTTPS 打开页面。项目首次启动会自动生成证书（`certs/` 目录，已加入 `.gitignore`）。
+`getUserMedia` 和 WebRTC 都要求安全上下文，所以手机必须通过 HTTPS 打开页面。项目首次启动会自动生成证书：源码运行放在 `certs/`（已加入 `.gitignore`），打包版放在 `~/Library/Application Support/Phonemic/certs`。
 
 | 方式 | 做法 | 体验 |
 | --- | --- | --- |
@@ -64,6 +78,29 @@ mkcert 根证书路径用 `mkcert -CAROOT` 查看，把 `rootCA.pem` 传到手�
 ```bash
 npm run cert -- --force
 ```
+
+## 打包
+
+只在 macOS 上执行，产物输出到 `release/`（已加入 `.gitignore`）：
+
+```bash
+npm run pack     # 只生成 release/mac-arm64/Phonemic.app，用来快速验证
+npm run dist     # 生成 release/Phonemic-<版本>-arm64.dmg
+```
+
+- `dist` 会把 `assets/icon.png` 转成 `build/icon.icns`，再调用 electron-builder；`package.json` 的 `version` 就是 dmg 文件名里的版本号。
+- 默认只打 `arm64`；需要 Intel 版时把 `electron-builder.yml` 里 `mac.target[].arch` 改成 `[arm64, x64]`。
+- 首次打包会下载 dmgbuild 辅助包；GitHub 下载超时的话加镜像：`ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/ npm run dist`。
+- 当前配置不签名、不公证（`mac.identity: null`），别人首次打开需要右键 →「打开」或去掉隔离标记，见「下载安装」。
+- 打包版把 Electron 壳、服务端、页面一起放进 `app.asar`，用户机器不需要 Node 或源码目录；证书目录在 `~/Library/Application Support/Phonemic/certs`。
+
+## 更换图标
+
+应用图标只有一个源文件：`assets/icon.png`（当前是占位图）。
+
+1. 设计一张 **1024×1024 的正方形 PNG**，覆盖 `assets/icon.png`。macOS 不会替你加圆角或留白，圆角矩形、阴影都在图里画好（参考 Big Sur 图标：主体约占 824×824，四周留约 100 px）。
+2. 执行 `npm run icon:icns` 生成 `build/icon.icns`（`npm run dist` 会自动执行这一步）。
+3. 托盘图标是单独的模板图 `assets/trayTemplate.png` 与 `assets/trayTemplate@2x.png`（18×18 / 36×36，黑色 + 透明通道，菜单栏深浅色自动适配）；想统一风格可以一起替换。
 
 ## 常见问题
 
@@ -100,8 +137,10 @@ public/
   phone.html / phone.css / phone.js   手机端：采集、发流、电平球、唤醒锁
   base.css                             两端共用的变量与通用组件
 electron/main.cjs       Electron 主进程：内嵌服务、窗口、权限、托盘、--smoke 自检
+electron-builder.yml    打包配置：asar 文件清单、dmg 名称、arm64 目标
 scripts/
-  gen-icon.mjs          纯 Node 生成应用图标与托盘模板图
+  gen-icon.mjs          纯 Node 生成占位图标与托盘模板图
+  make-icns.mjs         assets/icon.png → build/icon.icns
   e2e.mjs               两个 headless Chrome 跑通全链路并产出文档截图
 test/signaling.test.mjs HTTP 与信令的单元测试
 docs/                   架构、协议、排障
@@ -110,9 +149,11 @@ docs/                   架构、协议、排障
 ## 验证
 
 ```bash
-npm test                 # 编译 + 信令单元测试（4 项）
+npm test                 # 编译 + 单元测试（5 项，含端口占用）
 npm run e2e              # 双 headless Chrome：配对 → 连接 → Mac 收到音频字节
 npm run app -- --smoke   # Electron 自检：内嵌服务、页面加载、设备枚举、setSinkId
+npm run pack             # 打包 .app，可再跑：
+release/mac-arm64/Phonemic.app/Contents/MacOS/Phonemic --smoke
 ```
 
 `npm run e2e` 会把两张界面截图写到 `docs/images/`。
@@ -125,13 +166,14 @@ npm run app -- --smoke   # Electron 自检：内嵌服务、页面加载、设�
 - 一次只支持一台手机；同一房间再次扫码会顶替之前的连接。
 - 不做监听与回听：Mac 端把声音输出到 BlackHole，本机扬声器不会播放。
 - 面向 macOS。Windows / Linux 若要使用，需要把 BlackHole 换成各自的虚拟声卡（例如 VB-CABLE），页面与服务端本身不依赖 macOS。
+- 打包版目前只构建了 arm64；Intel Mac 请按「打包」一节改成 x64 自行构建。
 
 ## 路线图
 
 - 手机端 PWA：添加到主屏幕，减少浏览器地址栏占用
 - 可选 TURN（自建 coturn），在不信任的 Wi-Fi 下也能连接
 - 多手机切换与设备记忆
-- 打包为 `.dmg` / `.app`（electron-builder），免去 `npm run build`
+- Intel / Universal 版本，以及 GitHub Actions 自动出包与 Release
 - 延迟与抖动曲线、Opus 码率选择
 
 ## License

@@ -188,6 +188,8 @@ e2e 在单机双 Chrome 下测得约 80–150 ms（不含人耳主观延迟）�
 | `src/shared/protocol.ts` | 两端与 `rooms.ts` 共用的消息类型，改协议先改这里 |
 | `public/mac.js` | 创建会话、展示二维码、应答 offer、`setSinkId`、电平、统计 |
 | `public/phone.js` | `getUserMedia`、发起 offer、唤醒锁、电平球 |
-| `electron/main.cjs` | 内嵌服务、窗口与托盘、权限、`--smoke` 自检 |
+| `electron/main.cjs` | 内嵌服务、窗口与托盘、权限、`--smoke` 自检；打包后证书目录改到 userData |
+| `electron-builder.yml` | 打包配置：打进 `app.asar` 的文件清单、dmg 名称、arm64 目标 |
+| `scripts/make-icns.mjs` | `assets/icon.png` → `build/icon.icns` |
 | `test/signaling.test.mjs` | HTTP 路由与信令转发、错误码、host 顶替 |
 | `scripts/e2e.mjs` | 双 headless Chrome 全链路验证与文档截图 |

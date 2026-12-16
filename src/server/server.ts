@@ -173,6 +173,10 @@ export async function startServer(opts: ServerOptions): Promise<ServerHandle> {
   );
 
   const wss = new WebSocketServer({ server: httpsServer, path: '/ws' });
+  // ws 会把底层 server 的 error 再 emit 到 WebSocketServer 上；没有监听器时，
+  // 端口被占用会变成未捕获异常（Electron 主进程会因此弹错误框卡住）。
+  // 这里吞掉，让下面的 listen Promise 正常 reject，调用方好换端口重试。
+  wss.on('error', () => {});
 
   wss.on('connection', (ws: WebSocket) => {
     let meta: { code: string; role: 'host' | 'phone' } | null = null;

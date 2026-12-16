@@ -20,10 +20,26 @@ const ROOT = path.resolve(__dirname, '..');
 const SMOKE = process.argv.includes('--smoke');
 const BASE_PORT = Number(process.env.PHONEMIC_PORT || 8443);
 
+// 统一应用名，保证 userData 目录固定为 ~/Library/Application Support/Phonemic
+app.setName('Phonemic');
+
+// 从 Finder / Launchpad 启动时 PATH 只有 /usr/bin:/bin:/usr/sbin:/sbin，
+// 补上 Homebrew 目录，证书逻辑才能找到用户安装的 mkcert（否则永远退回 openssl 自签）
+for (const dir of ['/opt/homebrew/bin', '/usr/local/bin']) {
+  if (fs.existsSync(dir) && !(process.env.PATH || '').split(':').includes(dir)) {
+    process.env.PATH = `${dir}:${process.env.PATH || ''}`;
+  }
+}
+
 let win = null;
 let tray = null;
 let serverHandle = null;
 let quitting = false;
+
+/** 打包后 .app 目录只读，证书放到用户目录；开发运行时留在项目的 certs/ */
+function certsDirectory() {
+  return app.isPackaged ? path.join(app.getPath('userData'), 'certs') : path.join(ROOT, 'certs');
+}
 
 /* ---------- 内嵌服务 ---------- */
 
@@ -37,7 +53,7 @@ async function startEmbeddedServer() {
   const serverMod = await import(pathToFileURL(serverEntry).href);
   const certMod = await import(pathToFileURL(certEntry).href);
 
-  const cert = certMod.ensureCertificate({ certsDir: path.join(ROOT, 'certs') });
+  const cert = certMod.ensureCertificate({ certsDir: certsDirectory() });
 
   let lastErr = null;
   for (let offset = 0; offset < 12; offset++) {
@@ -170,6 +186,14 @@ async function runSmoke() {
 
   if (code) {
     console.log('SMOKE_OK ' + raw);
+    console.log(
+      'SMOKE_ENV ' +
+        JSON.stringify({
+          packaged: app.isPackaged,
+          certsDir: certsDirectory(),
+          resourcesPath: process.resourcesPath,
+        }),
+    );
     quitting = true;
     app.exit(0);
   } else {

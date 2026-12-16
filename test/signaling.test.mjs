@@ -223,3 +223,26 @@ test('房间：同一房间的新 host 顶替旧 host', async () => {
   await new Promise((resolve) => hostA.once('close', resolve));
   hostB.close();
 });
+
+test('端口占用：startServer 以 EADDRINUSE 拒绝，不产生未捕获异常', async () => {
+  const first = await startServer({
+    port: 0,
+    certPath: cert.certPath,
+    keyPath: cert.keyPath,
+    publicDir: path.join(ROOT, 'public'),
+    quiet: true,
+  });
+
+  await assert.rejects(
+    startServer({
+      port: first.port,
+      certPath: cert.certPath,
+      keyPath: cert.keyPath,
+      publicDir: path.join(ROOT, 'public'),
+      quiet: true,
+    }),
+    (err) => err && err.code === 'EADDRINUSE',
+  );
+
+  await first.close();
+});
