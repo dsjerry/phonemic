@@ -121,7 +121,7 @@ npm run app -- --smoke   # Electron 自检：内嵌服务、页面加载、设�
 
 - 只服务局域网：`iceServers: []`，不配置 STUN / TURN，跨网络无法连接。
 - 手机浏览器不允许网页在后台长期采集音频：锁屏或切到其他 App 后传输会暂停，页面会提示重新连接。传输期间请保持屏幕常亮（页面会申请 Screen Wake Lock）。
-- Android 上请用 Chrome（或 Edge）打开；微信、夸克等内置浏览器对 `getUserMedia` 的支持不一致，扫码后若打不开，选「在浏览器打开」或直接用 Chrome 扫码。手机端页面本身没有 iOS 专属代码，Android Chrome 可直接使用（真机尚未实测）。
+- Android 上请用 Chrome（或 Edge）打开；微信、夸克等内置浏览器对 `getUserMedia` 的支持不一致，扫码后若打不开，选「在浏览器打开」或直接用 Chrome 扫码。手机端页面没有 iOS 专属代码，Android Chrome 已于 2026-12-16 真机实测通过。
 - 一次只支持一台手机；同一房间再次扫码会顶替之前的连接。
 - 不做监听与回听：Mac 端把声音输出到 BlackHole，本机扬声器不会播放。
 - 面向 macOS。Windows / Linux 若要使用，需要把 BlackHole 换成各自的虚拟声卡（例如 VB-CABLE），页面与服务端本身不依赖 macOS。
