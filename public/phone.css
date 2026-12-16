@@ -1,0 +1,160 @@
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(120% 55% at 50% -8%, rgba(94, 234, 212, 0.1), transparent 62%),
+    var(--bg);
+}
+
+.phone {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 22px 22px calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 顶部 */
+.p-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.p-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 1px solid rgba(94, 234, 212, 0.22);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.p-brand h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.p-brand p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.p-top .pill {
+  font-size: 12px;
+  padding: 6px 11px;
+}
+
+/* 中间：球 + 状态 */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 18px 0;
+}
+
+.orb {
+  position: relative;
+  width: 198px;
+  height: 198px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+
+.orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(94, 234, 212, 0.22);
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.07), transparent 68%);
+  transform: scale(1);
+  transition: transform 0.09s linear;
+}
+
+.orb-core {
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #a7f3e9, #5eead4 45%, #2dd4bf 100%);
+  box-shadow: 0 0 0 0 rgba(94, 234, 212, 0);
+  transform: scale(0.86);
+  transition: transform 0.09s linear, box-shadow 0.09s linear;
+  opacity: 0.9;
+}
+
+body[data-live="true"] .orb-core {
+  opacity: 1;
+}
+
+body[data-live="false"] .orb-core {
+  filter: saturate(0.35);
+  opacity: 0.42;
+}
+
+body[data-live="true"][data-sending="false"] .orb-ring {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.stage-status {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.stage-code {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stage-code .mono {
+  color: var(--text);
+  letter-spacing: 0.14em;
+  font-size: 14px;
+}
+
+/* 底部按钮 */
+.p-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.big {
+  width: 100%;
+  height: 56px;
+  font-size: 17px;
+  border-radius: 16px;
+}
+
+.tips {
+  margin: 4px 0 0;
+  text-align: center;
+  color: var(--faint);
+  font-size: 11.5px;
+}

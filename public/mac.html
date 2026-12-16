@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phonemic · Mac 主机</title>
+  <link rel="stylesheet" href="/base.css" />
+  <link rel="stylesheet" href="/mac.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2.6" y="10" width="2.6" height="4" rx="1.3" fill="currentColor"/>
+            <rect x="7" y="6.5" width="2.6" height="11" rx="1.3" fill="currentColor"/>
+            <rect x="11.4" y="3.5" width="2.6" height="17" rx="1.3" fill="currentColor"/>
+            <rect x="15.8" y="7.5" width="2.6" height="9" rx="1.3" fill="currentColor"/>
+            <rect x="20" y="10.5" width="1.8" height="3" rx="0.9" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Phonemic</h1>
+          <p>把手机变成这台 Mac 的麦克风</p>
+        </div>
+      </div>
+      <div class="pill" id="status-pill" data-state="waiting">
+        <span class="dot"></span>
+        <span id="status-text">正在创建会话…</span>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card pair-card">
+        <div class="step"><span class="num">1</span> 手机扫码</div>
+        <div class="qr-frame">
+          <div class="qr" id="qr" aria-label="配对二维码"></div>
+        </div>
+        <div class="pair-code mono" id="code">· · · · · ·</div>
+        <p class="hint" id="pair-url">正在生成配对码…</p>
+      </article>
+
+      <article class="card side-card">
+        <div class="step"><span class="num">2</span> 输出到</div>
+        <div class="device-row">
+          <select id="device" aria-label="音频输出设备"></select>
+          <button class="btn-ghost icon-btn" id="refresh-devices" title="刷新设备列表" aria-label="刷新设备列表">↻</button>
+        </div>
+        <p class="hint" id="device-hint">选择 BlackHole 2ch，会议软件里就能把它当麦克风。</p>
+
+        <div class="divider"></div>
+
+        <div class="step"><span class="num">3</span> 接收</div>
+        <div class="meter" role="img" aria-label="输入电平">
+          <div class="meter-fill" id="meter-fill"></div>
+        </div>
+        <div class="meter-meta">
+          <span id="level-text">−∞ dB</span>
+          <span id="stats-text">等待音频</span>
+        </div>
+        <button class="btn-primary" id="enable-btn" hidden>点击启用声音</button>
+        <p class="hint log" id="log">等待手机连接…</p>
+      </article>
+    </section>
+
+    <footer class="foot">
+      <span>同一 Wi-Fi · 点对点传输 · 音频不经过任何服务器</span>
+      <span class="mono" id="lan-url"></span>
+    </footer>
+  </main>
+
+  <!-- 收到的音频流挂在这个 <audio> 上，再由 setSinkId 定向到虚拟声卡 -->
+  <audio id="sink" autoplay playsinline></audio>
+  <script type="module" src="/mac.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "name": "phonemic",
+  "version": "0.1.0",
+  "private": true,
+  "description": "把手机变成这台 Mac 的麦克风 —— 局域网 WebRTC，音频不离开内网",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/server/index.ts",
+    "start": "node dist/server/index.js",
+    "cert": "tsx src/server/cert-cli.ts",
+    "app": "electron electron/main.cjs",
+    "icons": "node scripts/gen-icon.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/ws": "^8.18.2",
+    "electron": "44.4.3",
+    "tsx": "^4.23.16",
+    "typescript": "5.9.3"
+  }
+}
