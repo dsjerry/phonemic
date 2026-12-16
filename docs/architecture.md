@@ -10,13 +10,13 @@
 | 不改系统音频驱动、不写原生代码 | Mac 端用 `<audio>` + `HTMLMediaElement.setSinkId()` 定向到 BlackHole |
 | 链路不引入重采样 | 采集、编码、输出全程 48 kHz，单声道 |
 | 一条命令启动 | HTTPS 服务直接运行在 Electron 主进程里，不需要额外进程 |
-| 手机零安装 | Safari 打开扫码即可，配对码 6 位数字、二维码同屏显示 |
+| 手机零安装 | 浏览器扫码打开即可（Safari / Android Chrome），配对码 6 位数字、二维码同屏显示 |
 
 ## 组件图
 
 ```mermaid
 flowchart LR
-  subgraph Phone["手机 · Safari"]
+  subgraph Phone["手机 · 浏览器"]
     MIC["getUserMedia<br/>48 kHz 单声道"]
     TX["WebRTC 发送端<br/>Opus 48k · DTLS-SRTP"]
     MIC --> TX
@@ -73,7 +73,7 @@ sequenceDiagram
   M->>S: WS join { role: "host", code, hostToken }
   S-->>M: joined
 
-  Note over P: 用户扫描二维码，Safari 打开 /j/<code>
+  Note over P: 用户扫描二维码，浏览器打开 /j/<code>
   P->>S: WS join { role: "phone", code }
   S-->>P: joined
   S-->>M: peer-joined
