@@ -113,11 +113,17 @@ git tag v0.1.1 && git push origin v0.1.1
 
 ## 更换图标
 
-应用图标只有一个源文件：`assets/icon.png`（当前是占位图）。
+图标的设计源文件是三个 SVG，改完执行 `npm run icons` 重新渲染全部尺寸：
 
-1. 设计一张 **1024×1024 的正方形 PNG**，覆盖 `assets/icon.png`。macOS 不会替你加圆角或留白，圆角矩形、阴影都在图里画好（参考 Big Sur 图标：主体约占 824×824，四周留约 100 px）。
-2. 执行 `npm run icon:icns` 生成 `build/icon.icns`（`npm run dist` 会自动执行这一步）。
-3. 托盘图标是单独的模板图 `assets/trayTemplate.png` 与 `assets/trayTemplate@2x.png`（18×18 / 36×36，黑色 + 透明通道，菜单栏深浅色自动适配）；想统一风格可以一起替换。
+| 源文件 | 用途 | 产物 |
+| --- | --- | --- |
+| `assets/icon.svg` | 应用图标（1024 画布，824×824 超椭圆底板 + 投影） | `assets/icon.png` 1024×1024 |
+| `assets/icon-square.svg` | 满幅不透明方形版（iOS 会给透明角铺黑底，所以单独一版） | `public/apple-touch-icon.png`、`public/favicon-32.png` |
+| `assets/tray.svg` | 菜单栏模板图（黑色 + 透明通道，深浅色自动适配） | `assets/trayTemplate.png`、`assets/trayTemplate@2x.png` |
+
+- 当前设计：白色手机 + 负空间麦克风，两侧声波，青绿 → 湖蓝 → 深蓝渐变底板。
+- `npm run icons` 依赖本机 Chrome / Chromium（headless 截图渲染，可用 `CHROME_PATH` 指定）；需要 macOS 自带的 `sips` 缩小小尺寸。
+- 只换成品图也可以：直接覆盖 `assets/icon.png`（1024×1024 PNG，圆角、阴影都画在图里，主体约占 824×824）再执行 `npm run icon:icns`（`npm run dist` 会自动执行）。
 
 ## 常见问题
 
@@ -156,7 +162,7 @@ public/
 electron/main.cjs       Electron 主进程：内嵌服务、窗口、权限、托盘、--smoke 自检
 electron-builder.yml    打包配置：asar 文件清单、dmg 名称、arm64 目标
 scripts/
-  gen-icon.mjs          纯 Node 生成占位图标与托盘模板图
+  gen-icon.mjs          从 assets/*.svg 渲染应用图标、网页图标与托盘模板图（headless Chrome）
   make-icns.mjs         assets/icon.png → build/icon.icns
   e2e.mjs               两个 headless Chrome 跑通全链路并产出文档截图
 test/signaling.test.mjs HTTP 与信令的单元测试
