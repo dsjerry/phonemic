@@ -14,9 +14,15 @@
  *   assets/icon.png              1024×1024 应用图标（build/icon.icns 由它生成）
  *   assets/trayTemplate.png      18×18  macOS 托盘模板图（黑 + alpha）
  *   assets/trayTemplate@2x.png   36×36
+ *   public/apple-touch-icon.png  180×180 添加到主屏用（满幅不透明，iOS 自己加圆角）
+ *   public/favicon-32.png        32×32  浏览器标签页
+ *
+ * 网页图标必须是满幅不透明方图：应用图标四角透明，iOS 会把整张图当作满幅底
+ * 再套圆角遮罩，直接降采样会得到一圈黑角。所以网页图标用同一套几何重新采样
+ * 一版无圆角、无投影的底。
  *
  * 用法：
- *   npm run icons                只生成上面三个文件
+ *   npm run icons                只生成上面这些文件
  *   npm run icons -- --preview   额外输出多尺寸预览到 /tmp/phonemic-icon-preview
  */
 import fs from 'node:fs';
@@ -59,16 +65,38 @@ function chunk(type, data) {
 
 function encodePng(width, height, rgba) {
   const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+  // 全不透明的图去掉 alpha 通道存成 RGB。iOS 主屏图标对带 alpha 的文件会
+  // 先铺黑底再套圆角，即便 alpha 全是 255 也可能出黑边，所以干脆不带 alpha。
+  let opaque = true;
+  for (let i = 3; i < rgba.length; i += 4) {
+    if (rgba[i] !== 255) {
+      opaque = false;
+      break;
+    }
+  }
+  const channels = opaque ? 3 : 4;
+
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
   ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
-  const stride = width * 4;
+  ihdr[9] = opaque ? 2 : 6; // RGB / RGBA
+  const stride = width * channels;
   const raw = Buffer.alloc((stride + 1) * height);
   for (let y = 0; y < height; y++) {
     raw[y * (stride + 1)] = 0; // filter: none
-    rgba.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
+    if (opaque) {
+      const dst = y * (stride + 1) + 1;
+      for (let x = 0; x < width; x++) {
+        const s = (y * width + x) * 4;
+        raw[dst + x * 3] = rgba[s];
+        raw[dst + x * 3 + 1] = rgba[s + 1];
+        raw[dst + x * 3 + 2] = rgba[s + 2];
+      }
+    } else {
+      rgba.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
+    }
   }
   return Buffer.concat([
     signature,
@@ -233,6 +261,49 @@ function sampleIcon(px, py) {
   return [preR, preG, preB, preA];
 }
 
+/* ---------- 网页图标：满幅不透明 ---------- */
+
+/**
+ * 满幅底 + 同一套图形。图形按 WEB_GLYPH_SCALE 放大：
+ * 满幅底（1024）比应用图标的圆角方块（824）大，不放大图形会显得偏小。
+ */
+const WEB_GLYPH_SCALE = 1.24;
+
+function sampleWebIcon(px, py) {
+  const x = px * SIZE;
+  const y = py * SIZE;
+
+  // 底：整张画布铺斜向渐变，不留透明
+  const t = clamp(((x / SIZE) * 0.3 + (y / SIZE) * 0.7), 0, 1);
+  let col = [
+    mix(TILE_TOP[0], TILE_BOTTOM[0], t),
+    mix(TILE_TOP[1], TILE_BOTTOM[1], t),
+    mix(TILE_TOP[2], TILE_BOTTOM[2], t),
+  ];
+
+  // 图形背后的微弱强调光，与应用图标一致
+  const gd = Math.hypot(x - TILE_CX, y - (TILE_CY + 120)) / 380;
+  const glow = 0.1 * Math.exp(-(gd * gd));
+  col = [
+    clamp(col[0] + ACCENT[0] * glow, 0, 1),
+    clamp(col[1] + ACCENT[1] * glow, 0, 1),
+    clamp(col[2] + ACCENT[2] * glow, 0, 1),
+  ];
+
+  // 图形：局部坐标按比例缩小后复用同一套几何
+  const gx = (x - TILE_CX) / WEB_GLYPH_SCALE;
+  const gy = (y - GLYPH_DY) / WEB_GLYPH_SCALE;
+  const [wMain, wSub] = glyphCoverage(gx, gy);
+  const glyphY = gy * WEB_GLYPH_SCALE + GLYPH_DY;
+  if (wSub) {
+    const g = glyphColor(glyphY);
+    col = [mix(g[0], BG[0], 0.24), mix(g[1], BG[1], 0.24), mix(g[2], BG[2], 0.24)];
+  }
+  if (wMain) col = glyphColor(glyphY);
+
+  return [col[0], col[1], col[2], 1];
+}
+
 /** 托盘模板图：纯黑 + alpha；图形（500×521）缩放后居中占满 18×18 */
 const TRAY_SCALE = 16.5 / (GLYPH_BOTTOM - GLYPH_TOP);
 
@@ -279,16 +350,23 @@ function render(size, sampler, { ss = 4 } = {}) {
   return rgba;
 }
 
+const PUBLIC = path.join(ROOT, 'public');
+fs.mkdirSync(PUBLIC, { recursive: true });
+
 const files = [
-  ['icon.png', SIZE, sampleIcon, 3],
-  ['trayTemplate.png', 18, sampleTray, 8],
-  ['trayTemplate@2x.png', 36, sampleTray, 8],
+  // [输出目录, 文件名, 尺寸, 采样器, 超采样倍数]
+  [OUT, 'icon.png', SIZE, sampleIcon, 3],
+  [OUT, 'trayTemplate.png', 18, sampleTray, 8],
+  [OUT, 'trayTemplate@2x.png', 36, sampleTray, 8],
+  [PUBLIC, 'apple-touch-icon.png', 180, sampleWebIcon, 4],
+  [PUBLIC, 'favicon-32.png', 32, sampleWebIcon, 4],
 ];
 
-for (const [name, size, sampler, ss] of files) {
+for (const [dir, name, size, sampler, ss] of files) {
+  const file = path.join(dir, name);
   const png = encodePng(size, size, render(size, sampler, { ss }));
-  fs.writeFileSync(path.join(OUT, name), png);
-  console.log(`生成 ${name}（${size}×${size}，${png.length} 字节）`);
+  fs.writeFileSync(file, png);
+  console.log(`生成 ${path.relative(ROOT, file)}（${size}×${size}，${png.length} 字节）`);
 }
 
 if (PREVIEW) {
