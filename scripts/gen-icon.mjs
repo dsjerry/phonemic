@@ -1,12 +1,23 @@
 #!/usr/bin/env node
 /**
  * 生成应用图标与托盘图标（不依赖任何图形库，纯 Node 画 PNG）。
+ *
+ * 设计要点
+ * - 尺寸遵守 macOS 图标网格：1024 画布里放 824×824 的圆角方块（圆角 185），
+ *   四周留出投影，所以在 Dock / 启动台里视觉重量和其它 App 一致。
+ * - 主图形是麦克风胶囊，配 U 形托架 + 立杆 + 底座；胶囊占的比例比常见图标更大，
+ *   保证 16px（菜单栏、Finder 列表）仍然认得出是麦克风。
+ * - 配色沿用页面变量：深色底 + --accent #5EEAD4；胶囊用竖向渐变带一点体积感，
+ *   辅图形压暗一级形成层次。
+ *
  * 输出：
- *   assets/icon.png              1024×1024 应用图标（打包图标也由它生成）
+ *   assets/icon.png              1024×1024 应用图标（build/icon.icns 由它生成）
  *   assets/trayTemplate.png      18×18  macOS 托盘模板图（黑 + alpha）
  *   assets/trayTemplate@2x.png   36×36
  *
- * 用法：npm run icons
+ * 用法：
+ *   npm run icons                只生成上面三个文件
+ *   npm run icons -- --preview   额外输出多尺寸预览到 /tmp/phonemic-icon-preview
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,6 +27,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'assets');
 fs.mkdirSync(OUT, { recursive: true });
+const PREVIEW = process.argv.includes('--preview');
+const PREVIEW_DIR = '/tmp/phonemic-icon-preview';
 
 /* ---------- 最小 PNG 编码器 ---------- */
 
@@ -65,51 +78,172 @@ function encodePng(width, height, rgba) {
   ]);
 }
 
-/* ---------- 形状（归一化坐标 0..1，中心为原点） ---------- */
+/* ---------- 颜色与数值工具 ---------- */
 
-function inRoundRect(px, py, x0, y0, x1, y1, r) {
-  const cx = Math.max(x0 + r, Math.min(px, x1 - r));
-  const cy = Math.max(y0 + r, Math.min(py, y1 - r));
-  const dx = px - cx;
-  const dy = py - cy;
-  return dx * dx + dy * dy <= r * r;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const mix = (a, b, t) => a + (b - a) * t;
+const hex = (h) => [
+  parseInt(h.slice(1, 3), 16) / 255,
+  parseInt(h.slice(3, 5), 16) / 255,
+  parseInt(h.slice(5, 7), 16) / 255,
+];
+
+const ACCENT_TOP = hex('#8af7e7');
+const ACCENT_BOTTOM = hex('#35c6b3');
+const TILE_TOP = hex('#16232a');
+const TILE_BOTTOM = hex('#090c0e');
+const BG = hex('#0e1013');
+const ACCENT = hex('#5eead4');
+
+/* ---------- 有向距离场 ---------- */
+
+/** 圆角矩形：中心 (cx,cy)，半宽 hw、半高 hh，圆角 r */
+function sdRoundRect(x, y, cx, cy, hw, hh, r) {
+  const qx = Math.abs(x - cx) - (hw - r);
+  const qy = Math.abs(y - cy) - (hh - r);
+  return (
+    Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r
+  );
 }
 
-/** 麦克风剪影：胶囊 + U 形托架 + 立杆 + 底座 */
-function inMic(px, py) {
-  // 胶囊
-  if (inRoundRect(px, py, 0.385, 0.115, 0.615, 0.545, 0.115)) return true;
-  // U 形托架（下半圆环）
-  const dx = px - 0.5;
-  const dy = py - 0.455;
-  const dist = Math.hypot(dx, dy);
-  if (dy > 0 && dist >= 0.225 && dist <= 0.283) return true;
-  // 立杆
-  if (px >= 0.472 && px <= 0.528 && py >= 0.7 && py <= 0.8) return true;
-  // 底座
-  if (inRoundRect(px, py, 0.305, 0.775, 0.695, 0.845, 0.035)) return true;
-  return false;
+/** 下半圆环（U 形弧，两端圆头）：中心 (cx,cy)，中线半径 R，线宽 w */
+function sdBracket(x, y, cx, cy, R, w) {
+  const d =
+    y >= cy
+      ? Math.abs(Math.hypot(x - cx, y - cy) - R)
+      : Math.min(Math.hypot(x - cx - R, y - cy), Math.hypot(x - cx + R, y - cy));
+  return d - w / 2;
 }
+
+/* ---------- 图标几何（1024 画布，坐标单位＝像素） ---------- */
+
+const SIZE = 1024;
+// macOS 图标网格：1024 画布内 824×824 的圆角方块，圆角 ≈ 0.225 × 边长
+const TILE_HALF = 412;
+const TILE_R = 185;
+const TILE_CX = 512;
+const TILE_CY = 512;
+
+// 图形本体用「以底板中心为原点」的局部坐标，方便整体上下微调
+const GLYPH = {
+  capsule: { cx: 0, cy: -105, hw: 100, hh: 176, r: 100 }, // 麦克风胶囊
+  bracket: { cy: -21, R: 184, w: 40 }, // U 形托架（下半圆弧，两端圆头）
+  stem: { cx: 0, cy: 200, hw: 20, hh: 30, r: 20 }, // 立杆
+  base: { cx: 0, cy: 250, hw: 126, hh: 20, r: 20 }, // 底座
+};
+const GLYPH_TOP = GLYPH.capsule.cy - GLYPH.capsule.hh; // -260
+const GLYPH_BOTTOM = GLYPH.base.cy + GLYPH.base.hh; // 261
+// 图形整体在底板里居中，再下移 6px 让视觉重心落在几何中心
+const GLYPH_DY = TILE_CY - (GLYPH_TOP + GLYPH_BOTTOM) / 2 + 6;
+
+/** 图形本体：局部坐标，返回 [主图形, 辅图形] 的覆盖开关 */
+function glyphCoverage(gx, gy) {
+  const c = GLYPH.capsule;
+  const inCapsule = sdRoundRect(gx, gy, c.cx, c.cy, c.hw, c.hh, c.r) <= 0 ? 1 : 0;
+
+  const b = GLYPH.bracket;
+  const inBracket = sdBracket(gx, gy, 0, b.cy, b.R, b.w) <= 0 ? 1 : 0;
+
+  const s = GLYPH.stem;
+  const inStem = sdRoundRect(gx, gy, s.cx, s.cy, s.hw, s.hh, s.r) <= 0 ? 1 : 0;
+
+  const t = GLYPH.base;
+  const inBase = sdRoundRect(gx, gy, t.cx, t.cy, t.hw, t.hh, t.r) <= 0 ? 1 : 0;
+
+  return [inCapsule, Math.max(inBracket, inStem, inBase)];
+}
+
+/** 图形竖向渐变：顶部偏亮，底部收深，模拟受光 */
+function glyphColor(py) {
+  const t = clamp((py - (GLYPH_DY + GLYPH_TOP)) / (GLYPH_BOTTOM - GLYPH_TOP), 0, 1);
+  return [
+    mix(ACCENT_TOP[0], ACCENT_BOTTOM[0], t),
+    mix(ACCENT_TOP[1], ACCENT_BOTTOM[1], t),
+    mix(ACCENT_TOP[2], ACCENT_BOTTOM[2], t),
+  ];
+}
+
+/* ---------- 采样：叠加顺序 投影 → 底板 → 图形 ---------- */
 
 function sampleIcon(px, py) {
-  // 返回 [r,g,b,a] （a 为 0..1）
-  const outer = inRoundRect(px, py, 0.02, 0.02, 0.98, 0.98, 0.225);
-  if (!outer) return [0, 0, 0, 0];
-  // 细微描边
-  const inner = inRoundRect(px, py, 0.045, 0.045, 0.955, 0.955, 0.205);
-  if (!inner) return [0x2c / 255, 0x36 / 255, 0x40 / 255, 1];
-  // 背景微微上亮下暗
-  const t = py;
-  const r = Math.round(0x15 + 0.02 * 255 * (1 - t));
-  const g = Math.round(0x19 + 0.02 * 255 * (1 - t));
-  const b = Math.round(0x1d + 0.02 * 255 * (1 - t));
-  if (inMic(px, py)) return [0x5e / 255, 0xea / 255, 0xd4 / 255, 1];
-  return [r / 255, g / 255, b / 255, 1];
+  const x = px * SIZE;
+  const y = py * SIZE;
+
+  let preR = 0;
+  let preG = 0;
+  let preB = 0;
+  let preA = 0;
+  const over = (col, a) => {
+    if (a <= 0) return;
+    preR = col[0] * a + preR * (1 - a);
+    preG = col[1] * a + preG * (1 - a);
+    preB = col[2] * a + preB * (1 - a);
+    preA = a + preA * (1 - a);
+  };
+
+  // 1) 底板投影：向下偏移 14px，高斯衰减
+  const sdShadow = sdRoundRect(x, y - 14, TILE_CX, TILE_CY, TILE_HALF, TILE_HALF, TILE_R);
+  if (sdShadow < 90) {
+    const a = sdShadow <= 0 ? 0.34 : 0.34 * Math.exp(-((sdShadow / 30) ** 2));
+    over([0, 0, 0], a);
+  }
+
+  // 2) 底板
+  const sdTile = sdRoundRect(x, y, TILE_CX, TILE_CY, TILE_HALF, TILE_HALF, TILE_R);
+  if (sdTile < 1.2) {
+    const t = clamp(
+      ((x - (TILE_CX - TILE_HALF)) * 0.3 + (y - (TILE_CY - TILE_HALF)) * 0.7) / (TILE_HALF * 2),
+      0,
+      1,
+    );
+    let col = [
+      mix(TILE_TOP[0], TILE_BOTTOM[0], t),
+      mix(TILE_TOP[1], TILE_BOTTOM[1], t),
+      mix(TILE_TOP[2], TILE_BOTTOM[2], t),
+    ];
+
+    // 图形背后的微弱强调光，避免整块死黑
+    const gd = Math.hypot(x - TILE_CX, y - (TILE_CY + 120)) / 380;
+    const glow = 0.1 * Math.exp(-(gd * gd));
+    col = [
+      clamp(col[0] + ACCENT[0] * glow, 0, 1),
+      clamp(col[1] + ACCENT[1] * glow, 0, 1),
+      clamp(col[2] + ACCENT[2] * glow, 0, 1),
+    ];
+
+    // 内描边：上亮下暗，像被光打在边缘上
+    const rim = 1.6;
+    if (sdTile > -rim) {
+      const lit = clamp((TILE_CY - y) / TILE_HALF, -1, 1); // 上 +1，下 −1
+      const a = 0.04 + 0.09 * ((lit + 1) / 2);
+      col = [mix(col[0], 1, a), mix(col[1], 1, a), mix(col[2], 1, a)];
+    }
+
+    over(col, sdTile <= 0 ? 1 : 1 - sdTile / 1.2);
+  }
+
+  // 3) 图形：辅图形先压暗一层，胶囊保持纯色
+  const [wMain, wSub] = glyphCoverage(x - TILE_CX, y - GLYPH_DY);
+  if (wSub) {
+    const g = glyphColor(y);
+    over([mix(g[0], BG[0], 0.24), mix(g[1], BG[1], 0.24), mix(g[2], BG[2], 0.24)], 1);
+  }
+  if (wMain) over(glyphColor(y), 1);
+
+  return [preR, preG, preB, preA];
 }
 
+/** 托盘模板图：纯黑 + alpha；图形（500×521）缩放后居中占满 18×18 */
+const TRAY_SCALE = 16.5 / (GLYPH_BOTTOM - GLYPH_TOP);
+
 function sampleTray(px, py) {
-  return inMic(px, py) ? [0, 0, 0, 1] : [0, 0, 0, 0];
+  const gx = (px * 18 - 9) / TRAY_SCALE;
+  const gy = (py * 18 - 9) / TRAY_SCALE + (GLYPH_TOP + GLYPH_BOTTOM) / 2;
+  const [wMain, wSub] = glyphCoverage(gx, gy);
+  return wMain || wSub ? [0, 0, 0, 1] : [0, 0, 0, 0];
 }
+
+/* ---------- 渲染 ---------- */
 
 function render(size, sampler, { ss = 4 } = {}) {
   const rgba = Buffer.alloc(size * size * 4);
@@ -135,10 +269,10 @@ function render(size, sampler, { ss = 4 } = {}) {
       const alpha = a / n;
       const i = (y * size + x) * 4;
       if (alpha > 0) {
-        rgba[i] = Math.round((r / a) * 255);
-        rgba[i + 1] = Math.round((g / a) * 255);
-        rgba[i + 2] = Math.round((b / a) * 255);
-        rgba[i + 3] = Math.round(alpha * 255);
+        rgba[i] = Math.round(clamp(r / a, 0, 1) * 255);
+        rgba[i + 1] = Math.round(clamp(g / a, 0, 1) * 255);
+        rgba[i + 2] = Math.round(clamp(b / a, 0, 1) * 255);
+        rgba[i + 3] = Math.round(clamp(alpha, 0, 1) * 255);
       }
     }
   }
@@ -146,13 +280,22 @@ function render(size, sampler, { ss = 4 } = {}) {
 }
 
 const files = [
-  ['icon.png', 1024, sampleIcon],
-  ['trayTemplate.png', 18, sampleTray],
-  ['trayTemplate@2x.png', 36, sampleTray],
+  ['icon.png', SIZE, sampleIcon, 3],
+  ['trayTemplate.png', 18, sampleTray, 8],
+  ['trayTemplate@2x.png', 36, sampleTray, 8],
 ];
 
-for (const [name, size, sampler] of files) {
-  const png = encodePng(size, size, render(size, sampler));
+for (const [name, size, sampler, ss] of files) {
+  const png = encodePng(size, size, render(size, sampler, { ss }));
   fs.writeFileSync(path.join(OUT, name), png);
   console.log(`生成 ${name}（${size}×${size}，${png.length} 字节）`);
+}
+
+if (PREVIEW) {
+  fs.mkdirSync(PREVIEW_DIR, { recursive: true });
+  for (const size of [16, 32, 48, 64, 128, 256]) {
+    const png = encodePng(size, size, render(size, sampleIcon, { ss: 5 }));
+    fs.writeFileSync(path.join(PREVIEW_DIR, `icon-${size}.png`), png);
+  }
+  console.log(`预览已输出到 ${PREVIEW_DIR}`);
 }

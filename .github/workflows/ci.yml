@@ -15,9 +15,9 @@ permissions:
 
 jobs:
   test:
-    name: 单测 + 端到端 + 打包自检
-    runs-on: macos-latest
-    timeout-minutes: 20
+    name: 单测 + 端到端（Linux）
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -33,12 +33,8 @@ jobs:
         run: npm test
 
       - name: 端到端（双 headless Chrome 走完 WebRTC）
-        run: npm run e2e
-
-      - name: 打包 .app 并运行 --smoke
         run: |
-          npm run pack
-          "release/mac-arm64/Phonemic.app/Contents/MacOS/Phonemic" --smoke
+          CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" npm run e2e
 
       - name: 上传测试截图
         if: always()
@@ -47,3 +43,23 @@ jobs:
           name: e2e-screenshots
           path: docs/images/
           if-no-files-found: ignore
+
+  package:
+    name: 打包 .app + smoke（macOS arm64）
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 打包并运行 --smoke
+        run: |
+          npm run pack
+          "release/mac-arm64/Phonemic.app/Contents/MacOS/Phonemic" --smoke

@@ -99,7 +99,7 @@ npm run dist     # 生成 release/Phonemic-<版本>-arm64.dmg
 
 ## 自动构建与发布（GitHub Actions）
 
-- `.github/workflows/ci.yml`：每次 push 到 `main`、PR 或手动触发时，在 `macos-latest`（Apple Silicon）上跑 `npm test`、`npm run e2e`、`npm run pack`，并对打包出的 `.app` 执行 `--smoke`；截图作为 artifact 上传。
+- `.github/workflows/ci.yml`：每次 push 到 `main`、PR 或手动触发时，`ubuntu-latest` 跑 `npm test` 和 `npm run e2e`（截图作为 artifact 上传），`macos-latest`（Apple Silicon）跑 `npm run pack` 并对打包出的 `.app` 执行 `--smoke`。
 - `.github/workflows/release.yml`：推送 `v*` 标签（或在 Actions 页面手动填已有 tag）时，校验 tag 与 `package.json` 版本一致，跑单测、`npm run dist`、打包版 `--smoke`，然后把 `Phonemic-<版本>-arm64.dmg` 和 `.blockmap` 上传到对应的 GitHub Release。
 
 发布新版本：
@@ -176,7 +176,7 @@ npm run pack             # 打包 .app，可再跑：
 release/mac-arm64/Phonemic.app/Contents/MacOS/Phonemic --smoke
 ```
 
-`npm run e2e` 会把两张界面截图写到 `docs/images/`。以上步骤（除 `npm run app` 外）也都在 CI 的 `macos-latest` 上自动执行。
+`npm run e2e` 会把两张界面截图写到 `docs/images/`。以上步骤（除 `npm run app` 外）也都在 CI 中自动执行。
 
 ## 已知限制
 
