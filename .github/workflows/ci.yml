@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: 单测 + 端到端 + 打包自检
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 单测（含端口占用回归）
+        run: npm test
+
+      - name: 端到端（双 headless Chrome 走完 WebRTC）
+        run: npm run e2e
+
+      - name: 打包 .app 并运行 --smoke
+        run: |
+          npm run pack
+          "release/mac-arm64/Phonemic.app/Contents/MacOS/Phonemic" --smoke
+
+      - name: 上传测试截图
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: docs/images/
+          if-no-files-found: ignore

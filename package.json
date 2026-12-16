@@ -4,10 +4,10 @@
   "private": true,
   "description": "把手机变成这台 Mac 的麦克风 —— 局域网 WebRTC，音频不离开内网",
   "author": "dsjerry",
-  "homepage": "https://github.com/dsjerry/phone-mic#readme",
+  "homepage": "https://github.com/dsjerry/phonemic#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dsjerry/phone-mic.git"
+    "url": "https://github.com/dsjerry/phonemic.git"
   },
   "type": "module",
   "main": "electron/main.cjs",

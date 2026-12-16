@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要重新出包的已有 tag（如 v0.1.0）'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: 构建 dmg 并发布 GitHub Release
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 单测
+        run: npm test
+
+      - name: 校验 tag 与 package.json 版本一致
+        run: |
+          node --input-type=commonjs -e "
+            const pkg = require('./package.json');
+            const tag = process.env.TAG.replace(/^v/, '');
+            if (pkg.version !== tag) {
+              console.error('tag ' + process.env.TAG + ' 与 package.json 版本 ' + pkg.version + ' 不一致');
+              process.exit(1);
+            }
+          "
+
+      - name: 构建 dmg
+        run: npm run dist
+
+      - name: 打包产物自检（--smoke）
+        run: |
+          "release/mac-arm64/Phonemic.app/Contents/MacOS/Phonemic" --smoke
+          ls -lh release/*.dmg
+
+      - name: 创建或更新 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/*.dmg release/*.dmg.blockmap --clobber
+          else
+            gh release create "$TAG" release/*.dmg release/*.dmg.blockmap \
+              --title "Phonemic $TAG" \
+              --generate-notes \
+              --verify-tag
+          fi

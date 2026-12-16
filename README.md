@@ -1,5 +1,8 @@
 # Phonemic
 
+[![CI](https://github.com/dsjerry/phonemic/actions/workflows/ci.yml/badge.svg)](https://github.com/dsjerry/phonemic/actions/workflows/ci.yml)
+[![Release](https://github.com/dsjerry/phonemic/actions/workflows/release.yml/badge.svg)](https://github.com/dsjerry/phonemic/releases)
+
 把手机变成 Mac 的麦克风。
 
 macOS 上的 Mac mini 没有内置麦克风，视频会议只能外接耳麦。Phonemic 的做法是：手机浏览器采集麦克风，同一 Wi-Fi 下通过 WebRTC 点对点送到 Mac，再经 `setSinkId` 输出到 BlackHole 虚拟声卡——飞书、Zoom、腾讯会议直接把 BlackHole 当成麦克风即可。
@@ -23,7 +26,7 @@ macOS 上的 Mac mini 没有内置麦克风，视频会议只能外接耳麦。P
 
 ## 下载安装（dmg）
 
-1. 在 [Releases](https://github.com/dsjerry/phone-mic/releases) 下载最新的 `Phonemic-<版本>-arm64.dmg`。
+1. 在 [Releases](https://github.com/dsjerry/phonemic/releases) 下载最新的 `Phonemic-<版本>-arm64.dmg`。
 2. 双击打开 dmg，把 `Phonemic.app` 拖进「应用程序」。
 3. 首次启动：应用没有 Apple 公证签名，系统会拦截一次。在「应用程序」里右键 `Phonemic.app` →「打开」→ 再点「打开」；如果提示「已损坏，无法打开」，在终端执行一次：
 
@@ -94,6 +97,20 @@ npm run dist     # 生成 release/Phonemic-<版本>-arm64.dmg
 - 当前配置不签名、不公证（`mac.identity: null`），别人首次打开需要右键 →「打开」或去掉隔离标记，见「下载安装」。
 - 打包版把 Electron 壳、服务端、页面一起放进 `app.asar`，用户机器不需要 Node 或源码目录；证书目录在 `~/Library/Application Support/Phonemic/certs`。
 
+## 自动构建与发布（GitHub Actions）
+
+- `.github/workflows/ci.yml`：每次 push 到 `main`、PR 或手动触发时，在 `macos-latest`（Apple Silicon）上跑 `npm test`、`npm run e2e`、`npm run pack`，并对打包出的 `.app` 执行 `--smoke`；截图作为 artifact 上传。
+- `.github/workflows/release.yml`：推送 `v*` 标签（或在 Actions 页面手动填已有 tag）时，校验 tag 与 `package.json` 版本一致，跑单测、`npm run dist`、打包版 `--smoke`，然后把 `Phonemic-<版本>-arm64.dmg` 和 `.blockmap` 上传到对应的 GitHub Release。
+
+发布新版本：
+
+```bash
+# 1. 改 package.json 的 version（例如 0.1.1）并提交
+git add package.json && git commit -m "chore: release v0.1.1" && git push
+# 2. 打标签并推送，触发 Release 工作流
+git tag v0.1.1 && git push origin v0.1.1
+```
+
 ## 更换图标
 
 应用图标只有一个源文件：`assets/icon.png`（当前是占位图）。
@@ -143,6 +160,9 @@ scripts/
   make-icns.mjs         assets/icon.png → build/icon.icns
   e2e.mjs               两个 headless Chrome 跑通全链路并产出文档截图
 test/signaling.test.mjs HTTP 与信令的单元测试
+.github/workflows/
+  ci.yml                单测 + e2e + 打包 smoke
+  release.yml           打 tag 自动出 dmg 并发布 GitHub Release
 docs/                   架构、协议、排障
 ```
 
@@ -156,7 +176,7 @@ npm run pack             # 打包 .app，可再跑：
 release/mac-arm64/Phonemic.app/Contents/MacOS/Phonemic --smoke
 ```
 
-`npm run e2e` 会把两张界面截图写到 `docs/images/`。
+`npm run e2e` 会把两张界面截图写到 `docs/images/`。以上步骤（除 `npm run app` 外）也都在 CI 的 `macos-latest` 上自动执行。
 
 ## 已知限制
 
@@ -173,7 +193,7 @@ release/mac-arm64/Phonemic.app/Contents/MacOS/Phonemic --smoke
 - 手机端 PWA：添加到主屏幕，减少浏览器地址栏占用
 - 可选 TURN（自建 coturn），在不信任的 Wi-Fi 下也能连接
 - 多手机切换与设备记忆
-- Intel / Universal 版本，以及 GitHub Actions 自动出包与 Release
+- Intel / Universal 版本（CI 目前只构建 arm64）
 - 延迟与抖动曲线、Opus 码率选择
 
 ## License
