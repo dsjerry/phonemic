@@ -25,8 +25,9 @@
     "test": "npm run build && node --test test/*.test.mjs",
     "e2e": "node scripts/e2e.mjs",
     "icon:icns": "node scripts/make-icns.mjs",
-    "pack": "npm run build && npm run icon:icns && electron-builder --dir --mac",
-    "dist": "npm run build && npm run icon:icns && electron-builder --mac"
+    "pack": "npm run build && npm run icon:icns && electron-builder --dir --mac --publish never",
+    "dist": "npm run build && npm run icon:icns && electron-builder --mac --publish never",
+    "postinstall": "node scripts/install-electron.mjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4",

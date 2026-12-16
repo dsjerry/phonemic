@@ -28,6 +28,8 @@ jobs:
 
       - name: 安装依赖
         run: npm ci
+        env:
+          PHONEMIC_SKIP_ELECTRON: '1'
 
       - name: 单测（含端口占用回归）
         run: npm test
