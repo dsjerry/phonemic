@@ -13,9 +13,14 @@
 
 macOS 上的 Mac mini 没有内置麦克风，视频会议只能外接耳麦。Phonemic 的做法是：手机浏览器采集麦克风，同一 Wi-Fi 下通过 WebRTC 点对点送到 Mac，再经 `setSinkId` 输出到 BlackHole 虚拟声卡——飞书、Zoom、腾讯会议直接把 BlackHole 当成麦克风即可。
 
+**定位：一条专注于「手机 → Mac 麦克风」的局域网精简方案——手机免安装 App，Mac 侧打包即用并提供 BlackHole 安装引导，默认启用安全配对。**
+
+- **手机免安装 App**：手机端是浏览器打开的网页（iPhone Safari / Android Chrome），扫码即用，不需要装 APK / IPA，也不需要注册账号。
+- **Mac 侧开箱即用**：提供打包好的 dmg 与菜单栏应用；首次启动检测不到 BlackHole 2ch 时自动弹出安装引导，不用自己翻教程。
+- **默认安全配对**：二维码链接带一次性令牌，配合 6 位配对码；配对成功或断开后自动轮换，单 IP 失败限流，已有手机在线时拒绝第二台手机顶替。
 - **不经过云端**：信令走本机 8443 端口的 HTTPS / WebSocket，音频是局域网内的 DTLS-SRTP，没有任何服务器中转。
 - **不重采样**：手机 48 kHz 采集 → Opus 48 kHz → BlackHole 48 kHz，链路固定 48k。
-- **不用装 App**：手机端是浏览器打开的网页（iPhone Safari / Android Chrome），扫码即用。
+- **保持精简**：只做手机→Mac 的麦克风传输，不录音、不做统计、不需要账号。
 
 | Mac 端 | 手机端 |
 | --- | --- |

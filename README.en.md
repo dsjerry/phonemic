@@ -13,9 +13,14 @@ Turn your phone into a microphone for your Mac.
 
 Mac mini has no built-in microphone, so video calls need an external headset. Phonemic captures audio in the phone's browser, streams it peer-to-peer over WebRTC on the same Wi-Fi, and routes it on the Mac through `setSinkId` into the BlackHole virtual audio device. Feishu, Zoom, and Tencent Meeting can then simply use BlackHole as their microphone.
 
+**Positioning: a focused LAN microphone tool for phone → Mac — no app to install on the phone, a packaged Mac app with a BlackHole setup guide, and secure pairing enabled by default.**
+
+- **No app on the phone**: the phone side is a web page (iPhone Safari / Android Chrome). Scan the QR code and go — no APK / IPA and no account.
+- **Ready to go on the Mac**: a packaged dmg and menu-bar app; if BlackHole 2ch is missing on first launch, a setup guide opens automatically.
+- **Secure pairing by default**: the QR URL carries a one-time token plus a 6-digit pairing code; the token rotates after pairing and disconnect, failed attempts are rate-limited per IP, and a second phone is rejected while one is active.
 - **No cloud**: signaling runs over HTTPS / WebSocket on local port 8443; audio uses DTLS-SRTP on the LAN with no relay server.
 - **No resampling**: phone captures 48 kHz → Opus 48 kHz → BlackHole 48 kHz.
-- **No mobile app**: the phone side is a web page (iPhone Safari / Android Chrome). Scan the QR code and start transferring.
+- **Focused**: it only moves microphone audio from phone to Mac — no recording, no analytics, no account.
 
 | Mac | Phone |
 | --- | --- |
