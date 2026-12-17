@@ -1,4 +1,10 @@
+<p align="center">
+  <img src="assets/icon.png" width="160" height="160" alt="Phonemic logo" />
+</p>
+
 # Phonemic
+
+[English](README.en.md) | 简体中文
 
 [![CI](https://github.com/dsjerry/phonemic/actions/workflows/ci.yml/badge.svg)](https://github.com/dsjerry/phonemic/actions/workflows/ci.yml)
 [![Release](https://github.com/dsjerry/phonemic/actions/workflows/release.yml/badge.svg)](https://github.com/dsjerry/phonemic/releases)
@@ -152,6 +158,8 @@ git tag v0.1.1 && git push origin v0.1.1
 | [docs/architecture.md](docs/architecture.md) | 架构图、时序图、状态机、关键设计决定与延迟预算 |
 | [docs/protocol.md](docs/protocol.md) | HTTP API、WebSocket 消息、错误码、房间生命周期 |
 | [docs/troubleshooting.md](docs/troubleshooting.md) | 按现象排查：证书、BlackHole、无声、断流、端口 |
+| [README.en.md](README.en.md) | English README |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献指南（开发环境、代码约定、提交 PR） |
 
 ## 项目结构
 
@@ -185,7 +193,7 @@ docs/                   架构、协议、排障
 ## 验证
 
 ```bash
-npm test                 # 编译 + 单元测试（5 项，含端口占用）
+npm test                 # 编译 + 单元测试（6 项，含端口占用与安全限流）
 npm run e2e              # 双 headless Chrome：配对 → 连接 → Mac 收到音频字节
 npm run app -- --smoke   # Electron 自检：内嵌服务、页面加载、设备枚举、setSinkId
 npm run pack             # 打包 .app，可再跑：
@@ -199,7 +207,7 @@ release/mac-arm64/Phonemic.app/Contents/MacOS/Phonemic --smoke
 - 只服务局域网：`iceServers: []`，不配置 STUN / TURN，跨网络无法连接。
 - 手机浏览器不允许网页在后台长期采集音频：锁屏或切到其他 App 后传输会暂停，页面会提示重新连接。传输期间请保持屏幕常亮（页面会申请 Screen Wake Lock）。
 - Android 上请用 Chrome（或 Edge）打开；微信、夸克等内置浏览器对 `getUserMedia` 的支持不一致，扫码后若打不开，选「在浏览器打开」或直接用 Chrome 扫码。手机端页面没有 iOS 专属代码，Android Chrome 已于 2026-12-16 真机实测通过。
-- 一次只支持一台手机；同一房间再次扫码会顶替之前的连接。
+- 一次只支持一台手机；已有手机在线时，第二台手机会被拒绝，需要先断开当前手机再扫码。
 - 不做监听与回听：Mac 端把声音输出到 BlackHole，本机扬声器不会播放。
 - 面向 macOS。Windows / Linux 若要使用，需要把 BlackHole 换成各自的虚拟声卡（例如 VB-CABLE），页面与服务端本身不依赖 macOS。
 - 打包版目前只构建了 arm64；Intel Mac 请按「打包」一节改成 x64 自行构建。
@@ -211,6 +219,10 @@ release/mac-arm64/Phonemic.app/Contents/MacOS/Phonemic --smoke
 - 多手机切换与设备记忆
 - Intel / Universal 版本（CI 目前只构建 arm64）
 - 延迟与抖动曲线、Opus 码率选择
+
+## 参与贡献
+
+欢迎提交 Issue、文档改进和 Pull Request。开发环境、代码约定、安全约束与提交流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## License
 
