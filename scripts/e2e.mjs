@@ -179,6 +179,55 @@ try {
   });
   console.log(`[e2e] 配对码 ${code}`);
 
+  // 1.1 首次启动的 BlackHole 安装引导（测试环境没有 BlackHole 时会自动出现）
+  const guideVisible = await mac.eval(
+    `(() => { const m = document.querySelector('#setup-modal'); return !!m && !m.hidden; })()`,
+  );
+  if (guideVisible) {
+    await sleep(350);
+    fs.mkdirSync(OUT_IMAGES, { recursive: true });
+    const setupBytes = await mac.screenshot(path.join(OUT_IMAGES, 'setup.png'));
+    console.log(`[e2e] 已保存 docs/images/setup.png（${setupBytes} 字节）`);
+
+    const guideState = await mac.eval(`JSON.stringify({
+      missingNotice: !document.querySelector('#blackhole-missing').hidden,
+      hasBlackHole: window.__phonemic.hasBlackHole,
+    })`);
+    console.log('[e2e] 安装引导', guideState);
+
+    // 重新检测：没有安装时应给出明确的失败反馈
+    await mac.eval('document.querySelector("#setup-recheck").click(), true');
+    await waitFor(
+      () =>
+        mac.eval(
+          `document.querySelector('#setup-recheck').textContent === '已安装，重新检测' && document.querySelector('#setup-status').textContent.length > 0`,
+        ),
+      { timeout: 6000, label: '重新检测反馈' },
+    );
+    console.log('[e2e] 重新检测反馈：', await mac.eval(`document.querySelector('#setup-status').textContent`));
+
+    // 稍后再说 → 关闭弹窗，内联提示仍保留
+    await mac.eval('document.querySelector("#setup-later").click(), true');
+    await waitFor(() => mac.eval(`document.querySelector('#setup-modal').hidden === true`), {
+      timeout: 3000,
+      label: '关闭安装引导',
+    });
+
+    // 点内联的「安装引导」可再次打开，关闭按钮也能关
+    await mac.eval('document.querySelector("#open-blackhole-guide").click(), true');
+    await waitFor(() => mac.eval(`document.querySelector('#setup-modal').hidden === false`), {
+      timeout: 3000,
+      label: '重新打开安装引导',
+    });
+    await mac.eval('document.querySelector("#setup-close").click(), true');
+    await waitFor(() => mac.eval(`document.querySelector('#setup-modal').hidden === true`), {
+      timeout: 3000,
+      label: '关闭按钮',
+    });
+  } else {
+    console.log('[e2e] 未触发 BlackHole 安装引导（可能已安装 BlackHole 或设备名称不可见）');
+  }
+
   // 2. 手机浏览器
   const phoneUrl = `https://localhost:${port}/j/${code}`;
   procs.push(launchChrome({ debugPort: 9334, profileDir: '/tmp/phonemic-e2e-phone', url: phoneUrl, windowSize: '390,844' }));

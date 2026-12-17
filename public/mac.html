@@ -50,6 +50,11 @@
           <button class="btn-ghost icon-btn" id="refresh-devices" title="刷新设备列表" aria-label="刷新设备列表">↻</button>
         </div>
         <p class="hint" id="device-hint">选择 BlackHole 2ch，会议软件里就能把它当麦克风。</p>
+        <div class="notice" id="blackhole-missing" hidden>
+          <span class="notice-mark" aria-hidden="true">!</span>
+          <span class="notice-text">未检测到 BlackHole 2ch，会议软件暂时拿不到声音</span>
+          <button class="link-btn" id="open-blackhole-guide" type="button">安装引导</button>
+        </div>
 
         <div class="divider"></div>
 
@@ -71,6 +76,51 @@
       <span class="mono" id="lan-url"></span>
     </footer>
   </main>
+
+  <!-- 首次启动 / 未检测到 BlackHole 时的安装引导 -->
+  <div class="modal-backdrop" id="setup-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setup-title" aria-describedby="setup-desc">
+      <button class="modal-close" id="setup-close" type="button" aria-label="关闭安装引导">×</button>
+      <div class="modal-head">
+        <div class="modal-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="7" y="6" width="10" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M4.5 13.5a7.5 7.5 0 0 0 15 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M12 21v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2 id="setup-title">先装一个 BlackHole 2ch</h2>
+          <p id="setup-desc">Phonemic 把手机的声音传回 Mac 后，需要输出到 <strong>BlackHole</strong> 虚拟声卡，飞书 / 腾讯会议 / Zoom 才能把它当麦克风。它是系统级音频驱动，需要单独安装一次（免费开源）。</p>
+        </div>
+      </div>
+
+      <ol class="modal-steps">
+        <li>
+          <div class="step-title">安装 BlackHole 2ch</div>
+          <div class="cmd-row">
+            <code>brew install blackhole-2ch</code>
+            <button class="btn-ghost btn-small" id="copy-brew" type="button">复制命令</button>
+          </div>
+          <p class="modal-sub">没有 Homebrew？<a href="https://github.com/ExistentialAudio/BlackHole/releases" target="_blank" rel="noreferrer">打开 GitHub 下载安装包</a></p>
+        </li>
+        <li>
+          <div class="step-title">装完后回到这里，点「已安装，重新检测」</div>
+          <p class="modal-sub">如果还是检测不到，在终端执行 <code class="inline-code">sudo killall coreaudiod</code> 或重启 Mac 后再试。</p>
+        </li>
+      </ol>
+
+      <p class="modal-status" id="setup-status" aria-live="polite"></p>
+
+      <div class="modal-foot">
+        <label class="check"><input type="checkbox" id="setup-never" /> 不再提示</label>
+        <div class="modal-actions">
+          <button class="btn-ghost" id="setup-later" type="button">稍后再说</button>
+          <button class="btn-primary" id="setup-recheck" type="button">已安装，重新检测</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- 收到的音频流挂在这个 <audio> 上，再由 setSinkId 定向到虚拟声卡 -->
   <audio id="sink" autoplay playsinline></audio>

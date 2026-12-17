@@ -11,7 +11,7 @@
  *   npm run app                  正常启动
  *   npm run app -- --smoke       自检模式：隐藏窗口、打印 SMOKE_OK 后退出
  */
-const { app, BrowserWindow, Tray, Menu, nativeImage, session } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, session, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
@@ -115,6 +115,14 @@ async function createWindow(url) {
     console.error(`[phonemic] 页面加载失败 ${code} ${desc}`);
   });
 
+  // 安装引导里的「打开 GitHub 下载页」等外部链接交给系统浏览器，不在应用内开新窗口
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) {
+      shell.openExternal(url).catch((err) => console.error('[phonemic] 打开外部链接失败：', err));
+    }
+    return { action: 'deny' };
+  });
+
   await win.loadURL(url);
   return win;
 }
@@ -181,6 +189,9 @@ async function runSmoke() {
       audioInputs: list.filter((d) => d.kind === 'audioinput').length,
       secure: window.isSecureContext,
       hasSetSinkId: typeof HTMLMediaElement.prototype.setSinkId === 'function',
+      hasBlackHole: window.__phonemic && window.__phonemic.hasBlackHole,
+      setupVisible: !document.querySelector('#setup-modal')?.hidden,
+      missingNotice: !document.querySelector('#blackhole-missing')?.hidden,
     });
   })()`);
 

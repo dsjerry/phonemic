@@ -50,7 +50,9 @@ npm run cert -- --force
 
 ## 看不到 BlackHole 或设备名
 
-先确认 BlackHole 已安装并出现在系统里：
+应用启动时会自动检测并用弹窗给出安装引导：复制 `brew install blackhole-2ch`、打开 GitHub 下载安装包、装完后点「已安装，重新检测」，也可以勾选「不再提示」。关闭弹窗后，输出设备下方的「安装引导」按钮仍可随时打开。
+
+手动确认 BlackHole 是否已安装并出现在系统里：
 
 ```bash
 brew install blackhole-2ch
@@ -63,9 +65,9 @@ system_profiler SPAudioDataType | grep -i blackhole
 sudo killall coreaudiod
 ```
 
-**下拉框里只有「音频输出设备 1、2、3」而没有名字**：浏览器没有麦克风权限时会隐藏设备标签。用 Electron 窗口（`npm run app`）打开时标签直接可见；在 Chrome 里，点页面上的「开始传输」之前的麦克风授权提示，允许后点右上角的 ↻ 刷新。页面会自动选中名称匹配 `blackhole` 的设备，选中后无需再手动切换。
+**下拉框里只有「音频输出设备 1、2、3」而没有名字**：浏览器没有麦克风权限时会隐藏设备标签。用 Electron 窗口（`npm run app`）打开时标签直接可见；在 Chrome 里，允许麦克风权限后点右上角的 ↻ 刷新。页面会自动选中名称匹配 `blackhole` 的设备，选中后无需再手动切换。设备名不可见时不会误弹安装引导。
 
-**确实只有「系统默认输出」和「Mac mini 扬声器」**：说明 BlackHole 没有装好，或者装完没有重启音频服务。页面的提示会写着 `brew install blackhole-2ch`。
+**确实只有「系统默认输出」和「Mac mini 扬声器」**：说明 BlackHole 没有装好，或者装完没有重启音频服务。输出设备下方会显示「未检测到 BlackHole 2ch」的提示，点「安装引导」按步骤操作即可；在引导里点「已安装，重新检测」后会重新枚举设备。
 
 **不要**把 macOS 系统设置里的「声音输出」改成 BlackHole，否则本机扬声器会静音。BlackHole 只需要作为会议软件的**输入设备**。
 

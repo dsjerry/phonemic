@@ -35,8 +35,9 @@ macOS 上的 Mac mini 没有内置麦克风，视频会议只能外接耳麦。P
    ```
 
 4. 启动后菜单栏出现 Phonemic 图标，同时弹出配对窗口。打包版的证书自动生成在 `~/Library/Application Support/Phonemic/certs`。
+5. 如果还没装 [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole)，启动时会自动弹出安装引导：可以一键复制 `brew install blackhole-2ch`、打开 GitHub 下载安装包，装完后点「已安装，重新检测」；勾选「不再提示」后下次不再自动弹出。关闭引导后，输出设备下方的「未检测到 BlackHole 2ch · 安装引导」入口可以随时重新打开。
 
-使用前仍需在 Mac 上装好 [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole)：`brew install blackhole-2ch`。
+![BlackHole 安装引导](docs/images/setup.png)
 
 ## 使用步骤
 
@@ -182,7 +183,7 @@ npm run pack             # 打包 .app，可再跑：
 release/mac-arm64/Phonemic.app/Contents/MacOS/Phonemic --smoke
 ```
 
-`npm run e2e` 会把两张界面截图写到 `docs/images/`。以上步骤（除 `npm run app` 外）也都在 CI 中自动执行。
+`npm run e2e` 会把三张界面截图（Mac、手机、BlackHole 安装引导）写到 `docs/images/`，并在没有 BlackHole 的环境里自动校验安装引导的重新检测、关闭与再次打开。以上步骤（除 `npm run app` 外）也都在 CI 中自动执行。
 
 ## 已知限制
 

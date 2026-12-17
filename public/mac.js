@@ -23,6 +23,15 @@ const els = {
   log: $('#log'),
   lanUrl: $('#lan-url'),
   sink: $('#sink'),
+  missingNotice: $('#blackhole-missing'),
+  openGuide: $('#open-blackhole-guide'),
+  setupModal: $('#setup-modal'),
+  setupClose: $('#setup-close'),
+  setupLater: $('#setup-later'),
+  setupRecheck: $('#setup-recheck'),
+  setupNever: $('#setup-never'),
+  setupStatus: $('#setup-status'),
+  copyBrew: $('#copy-brew'),
 };
 
 /** 调试/自动化测试会读这个对象（见 scripts/e2e.mjs） */
@@ -44,8 +53,14 @@ const state = {
   lastBytes: 0,
   lastStatsAt: 0,
   reloading: false,
+  hasBlackHole: null,
+  guidePrompted: false,
+  guideDismissed: false,
 };
 window.__phonemic = state;
+
+const BLACKHOLE_GUIDE_KEY = 'phonemic.blackholeGuideDismissed';
+const BREW_COMMAND = 'brew install blackhole-2ch';
 
 /* ---------- 小工具 ---------- */
 
@@ -327,6 +342,9 @@ async function refreshDevices() {
   addOption('', '系统默认输出');
 
   const hasLabels = outputs.some((d) => d.label);
+  const hasBlackHole = outputs.some((d) => looksLikeBlackHole(d.label));
+  state.hasBlackHole = hasLabels ? hasBlackHole : null;
+  els.missingNotice.hidden = !(hasLabels && !hasBlackHole);
   outputs.forEach((d, i) => {
     addOption(d.deviceId, d.label || `音频输出设备 ${i + 1}`);
   });
@@ -343,10 +361,11 @@ async function refreshDevices() {
   state.deviceId = chosen;
 
   if (hasLabels) {
-    if (outputs.some((d) => looksLikeBlackHole(d.label))) {
+    if (hasBlackHole) {
       els.deviceHint.textContent = '已找到 BlackHole。会议软件里把输入设备选成它即可。';
     } else {
-      els.deviceHint.textContent = '没有发现 BlackHole。安装它才能让会议软件把这里的声音当麦克风：brew install blackhole-2ch';
+      els.deviceHint.textContent = '选择 BlackHole 2ch，会议软件里就能把它当麦克风。';
+      maybeAutoOpenGuide();
     }
   } else if (outputs.length) {
     els.deviceHint.textContent =
@@ -356,6 +375,72 @@ async function refreshDevices() {
   }
 
   await applySink();
+}
+
+/* ---------- 5.1 BlackHole 安装引导 ---------- */
+
+function maybeAutoOpenGuide() {
+  if (state.guidePrompted || state.guideDismissed) return;
+  try {
+    if (localStorage.getItem(BLACKHOLE_GUIDE_KEY) === '1') {
+      state.guideDismissed = true;
+      return;
+    }
+  } catch {
+    /* localStorage 不可用时按未读过处理 */
+  }
+  state.guidePrompted = true;
+  showSetupGuide();
+}
+
+function showSetupGuide() {
+  state.guidePrompted = true;
+  els.setupNever.checked = false;
+  els.setupStatus.textContent = '';
+  els.setupStatus.classList.remove('ok');
+  els.copyBrew.textContent = '复制命令';
+  els.setupRecheck.disabled = false;
+  els.setupRecheck.textContent = '已安装，重新检测';
+  els.setupModal.hidden = false;
+  requestAnimationFrame(() => els.copyBrew.focus());
+}
+
+function closeSetupGuide({ installed = false } = {}) {
+  if (els.setupModal.hidden) return;
+  els.setupModal.hidden = true;
+  state.guideDismissed = true;
+  if (els.setupNever.checked) {
+    try {
+      localStorage.setItem(BLACKHOLE_GUIDE_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+  }
+  if (installed) log('已找到 BlackHole 2ch，输出设备已就绪。');
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    /* 回退到 execCommand */
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  ta.remove();
+  return ok;
 }
 
 async function applySink() {
@@ -444,9 +529,65 @@ document.addEventListener('click', () => {
   }
 });
 
+els.openGuide.addEventListener('click', () => {
+  showSetupGuide();
+});
+
+els.setupClose.addEventListener('click', () => closeSetupGuide());
+els.setupLater.addEventListener('click', () => closeSetupGuide());
+
+els.setupModal.addEventListener('click', (ev) => {
+  if (ev.target === els.setupModal) closeSetupGuide();
+});
+
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && !els.setupModal.hidden) {
+    ev.preventDefault();
+    closeSetupGuide();
+  }
+});
+
+els.copyBrew.addEventListener('click', async () => {
+  const ok = await copyText(BREW_COMMAND);
+  els.copyBrew.textContent = ok ? '已复制' : '复制失败';
+  els.setupStatus.classList.toggle('ok', ok);
+  els.setupStatus.textContent = ok
+    ? '已复制命令，到终端粘贴运行即可。'
+    : '复制失败，请手动选中上方命令复制。';
+  setTimeout(() => {
+    els.copyBrew.textContent = '复制命令';
+  }, 1800);
+});
+
+els.setupRecheck.addEventListener('click', async () => {
+  els.setupRecheck.disabled = true;
+  els.setupRecheck.textContent = '正在检测…';
+  els.setupStatus.textContent = '';
+  els.setupStatus.classList.remove('ok');
+
+  await refreshDevices();
+
+  if (state.hasBlackHole === true) {
+    els.setupRecheck.disabled = false;
+    els.setupRecheck.textContent = '已安装，重新检测';
+    closeSetupGuide({ installed: true });
+    return;
+  }
+
+  els.setupRecheck.disabled = false;
+  els.setupRecheck.textContent = '已安装，重新检测';
+  els.setupStatus.textContent =
+    state.hasBlackHole === null
+      ? '当前环境读不到音频设备名称，请在 Phonemic 桌面应用里再试。'
+      : '还没检测到 BlackHole 2ch。刚安装完请执行 sudo killall coreaudiod 或重启 Mac 后再试。';
+});
+
 if (navigator.mediaDevices?.addEventListener) {
-  navigator.mediaDevices.addEventListener('devicechange', () => {
-    void refreshDevices();
+  navigator.mediaDevices.addEventListener('devicechange', async () => {
+    await refreshDevices();
+    if (state.hasBlackHole === true && !els.setupModal.hidden) {
+      closeSetupGuide({ installed: true });
+    }
   });
 }
 

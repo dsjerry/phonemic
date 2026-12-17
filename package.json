@@ -1,6 +1,6 @@
 {
   "name": "phonemic",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "把手机变成这台 Mac 的麦克风 —— 局域网 WebRTC，音频不离开内网",
   "author": "dsjerry",
