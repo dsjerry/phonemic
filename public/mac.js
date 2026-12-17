@@ -38,6 +38,7 @@ const els = {
 const state = {
   code: null,
   hostToken: null,
+  pairUrl: '',
   ws: null,
   pc: null,
   pcState: 'new',
@@ -85,19 +86,27 @@ function sendSignal(data) {
 
 /* ---------- 1. 创建会话 ---------- */
 
+function applySession(data) {
+  if (!data || typeof data.url !== 'string' || typeof data.qrSvg !== 'string') return;
+  if (typeof data.code === 'string') {
+    state.code = data.code;
+    els.code.textContent = `${data.code.slice(0, 3)} ${data.code.slice(3)}`;
+  }
+  state.pairUrl = data.url;
+  els.qr.innerHTML = data.qrSvg;
+  els.pairUrl.textContent = data.url.replace(/^https:\/\//, '');
+  // 页脚只显示路径，不把一次性令牌挤进底部状态栏
+  els.lanUrl.textContent = data.url.replace(/^https:\/\/[^/]+/, '').replace(/\?.*$/, '');
+}
+
 async function initSession() {
   try {
     const res = await fetch('/api/session', { method: 'POST' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
-    state.code = data.code;
     state.hostToken = data.hostToken;
-
-    els.qr.innerHTML = data.qrSvg;
-    els.code.textContent = `${data.code.slice(0, 3)} ${data.code.slice(3)}`;
-    els.pairUrl.textContent = data.url.replace(/^https:\/\//, '');
-    els.lanUrl.textContent = data.url.replace(/^https:\/\/[^/]+/, '');
+    applySession(data);
 
     setStatus('waiting', '等待手机扫码');
     connectWs();
@@ -144,6 +153,10 @@ function handleMessage(msg) {
     case 'joined':
       setStatus('waiting', '等待手机扫码');
       log('等待手机连接…');
+      break;
+    case 'session':
+      // 配对令牌轮换后，服务端会推来新的二维码地址（旧二维码立即失效）
+      applySession(msg);
       break;
     case 'peer-joined':
       log('手机已接入，正在协商音频通道…');

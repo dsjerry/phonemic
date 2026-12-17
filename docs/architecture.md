@@ -10,7 +10,7 @@
 | 不改系统音频驱动、不写原生代码 | Mac 端用 `<audio>` + `HTMLMediaElement.setSinkId()` 定向到 BlackHole |
 | 链路不引入重采样 | 采集、编码、输出全程 48 kHz，单声道 |
 | 一条命令启动 | HTTPS 服务直接运行在 Electron 主进程里，不需要额外进程 |
-| 手机零安装 | 浏览器扫码打开即可（Safari / Android Chrome），配对码 6 位数字、二维码同屏显示 |
+| 手机零安装 | 浏览器扫码打开即可（Safari / Android Chrome），二维码同屏显示 6 位配对码与一次性令牌 |
 
 ## 组件图
 
@@ -67,16 +67,18 @@ sequenceDiagram
   participant S as 内嵌服务（HTTPS + WS）
   participant P as 手机页面 phone.js
 
-  M->>S: POST /api/session
-  S-->>M: code, hostToken, url, qrSvg
+  M->>S: POST /api/session（仅本机）
+  S-->>M: code, hostToken, url(?t=令牌), qrSvg
   M->>M: 渲染二维码与配对码
   M->>S: WS join { role: "host", code, hostToken }
   S-->>M: joined
+  S-->>M: session（当前二维码）
 
-  Note over P: 用户扫描二维码，浏览器打开 /j/<code>
-  P->>S: WS join { role: "phone", code }
+  Note over P: 用户扫描二维码，浏览器打开 /j/<code>?t=<令牌>
+  P->>S: WS join { role: "phone", code, phoneToken }
   S-->>P: joined
   S-->>M: peer-joined
+  S-->>M: session（新二维码，旧令牌已轮换）
 
   P->>P: getUserMedia → addTrack → createOffer
   P->>S: signal { kind: "offer", sdp }
@@ -150,10 +152,13 @@ Electron 是 Chromium，`<audio>` 元素支持 `setSinkId(deviceId)`，每个 `<
 - `session.setPermissionRequestHandler` / `setPermissionCheckHandler` 放行 `media` 与 `speaker-selection`；
 - 枚举输出设备需要设备标签：Electron 默认可见；Chrome 标签取决于麦克风权限，页面已用「音频输出设备 N」兜底。
 
-### 配对码与 hostToken
+### 配对码、一次性令牌与 hostToken
 
-- 配对码是 6 位数字（100000–999999），只用于在同一局域网的短时间内找到房间，碰撞时自动重试。
-- `hostToken` 是 16 字节随机数，只发给 Mac 页面。知道配对码就能以 phone 身份加入；要成为 host 必须有 token，因此同一 Wi-Fi 下的其他人无法顶替 Mac 端。
+- 配对码是 6 位数字（100000–999999），用于在 Mac 页面上展示和定位房间，碰撞时自动重试。
+- `phoneToken` 是 12 字节随机数（96 位，base64url 16 个字符），放在二维码 URL 的 `?t=` 里。手机 `join` 必须同时提供配对码和正确令牌，单靠枚举 6 位配对码进不来。
+- 手机配对成功后令牌立刻轮换，手机断开时再轮换一次；Mac 页面通过 `session` 消息实时收到新二维码，旧二维码立即作废。
+- 同一时间只允许一台手机连接；已有 phone 在线时，新 phone 即使持有当前令牌也会被 `in-use` 拒绝，不能顶掉当前会话。
+- `hostToken` 是 16 字节随机数，只发给 Mac 页面；要成为 host 必须有 token，因此同一 Wi-Fi 下的其他人无法顶替 Mac 端。
 - 房间只存在内存里，进程退出即全部消失，不写磁盘、不做统计。
 
 ## 延迟预算
@@ -173,10 +178,13 @@ e2e 在单机双 Chrome 下测得约 80–150 ms（不含人耳主观延迟）�
 | 问题 | 当前处理 |
 | --- | --- |
 | 局域网窃听 | DTLS-SRTP 加密，密钥通过 P2P 协商，服务端看不到 |
-| 网页被篡改 | 页面由本机 HTTPS 服务提供，证书 SAN 包含局域网 IP；外部网络无法访问该端口 |
+| 网页被篡改 | 页面由本机 HTTPS 服务提供，证书 SAN 包含局域网 IP；外部网络无法访问该端口。注意默认自签证书不防主动中间人，敏感场景用 mkcert 并信任根证书 |
+| 配对码枚举 / 重放旧二维码 | 96 位一次性令牌 + 配对成功和断开时轮换；单 IP 60 秒内失败 10 次限流；已有手机在线时拒绝新手机（`in-use`） |
 | 未授权占用麦克风 | 手机端必须由用户点击「开始传输」才调用 `getUserMedia`，浏览器同时显示录音指示 |
+| 管理接口滥用 | `/api/session`、`/api/health`、`/mac`、`/mac.html`、`/mac.js`、`/mac.css` 仅允许 `127.0.0.1` / `::1` 访问 |
+| WebSocket 滥用 | 单条消息上限 64 KB（超过按 1009 关闭）；单连接 10 秒内最多 120 条消息，超限返回 `rate-limited` 并断开 |
 | 音频存证 | 不录音、不写文件、不上传 |
-| 端口暴露面 | 8443 只监听 HTTPS 与 `/ws`，没有管理员接口；需要在防火墙中允许 `node` / Electron 接受局域网入站连接 |
+| 端口暴露面 | 8443 只监听 HTTPS 与 `/ws`，管理接口仅本机；需要在防火墙中允许 `node` / Electron 接受局域网入站连接 |
 
 ## 目录与职责映射
 
@@ -191,5 +199,5 @@ e2e 在单机双 Chrome 下测得约 80–150 ms（不含人耳主观延迟）�
 | `electron/main.cjs` | 内嵌服务、窗口与托盘、权限、`--smoke` 自检；打包后证书目录改到 userData |
 | `electron-builder.yml` | 打包配置：打进 `app.asar` 的文件清单、dmg 名称、arm64 目标 |
 | `scripts/make-icns.mjs` | `assets/icon.png` → `build/icon.icns` |
-| `test/signaling.test.mjs` | HTTP 路由与信令转发、错误码、host 顶替 |
+| `test/signaling.test.mjs` | HTTP 路由与本机限制、信令转发、令牌轮换、限流、错误码 |
 | `scripts/e2e.mjs` | 双 headless Chrome 全链路验证与文档截图 |

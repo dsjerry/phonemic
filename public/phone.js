@@ -19,6 +19,7 @@ const els = {
 
 const state = {
   code: '',
+  phoneToken: '',
   ws: null,
   pc: null,
   pcState: 'new',
@@ -59,13 +60,15 @@ function updateButtons() {
 
 /* ---------- 入口 ---------- */
 
+const params = new URLSearchParams(location.search);
 const pathCode = location.pathname.match(/\/j\/(\d{6})/)?.[1];
-const queryCode = new URLSearchParams(location.search).get('code');
+const queryCode = params.get('code');
 state.code = pathCode || queryCode || '';
+state.phoneToken = params.get('t') || '';
 els.code.textContent = state.code || '—';
 
-if (!state.code) {
-  setStatus('error', '缺少配对码');
+if (!state.code || !state.phoneToken) {
+  setStatus('error', '配对信息不完整');
   setStage('请重新扫描 Mac 上的二维码');
   els.startBtn.disabled = true;
 } else if (!window.isSecureContext) {
@@ -174,7 +177,7 @@ function connectWs() {
   state.ws = ws;
 
   ws.onopen = () => {
-    send({ type: 'join', role: 'phone', code: state.code });
+    send({ type: 'join', role: 'phone', code: state.code, phoneToken: state.phoneToken });
     setStatus('connecting', '等待 Mac 响应…');
     setStage('正在连接 Mac…');
   };

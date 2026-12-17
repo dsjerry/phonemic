@@ -228,8 +228,14 @@ try {
     console.log('[e2e] 未触发 BlackHole 安装引导（可能已安装 BlackHole 或设备名称不可见）');
   }
 
-  // 2. 手机浏览器
-  const phoneUrl = `https://localhost:${port}/j/${code}`;
+  // 2. 手机浏览器：使用 Mac 页面当前有效的二维码地址（含一次性配对令牌），只把主机名换成 localhost
+  const pairUrl = await mac.eval('window.__phonemic.pairUrl || ""');
+  if (!/\?t=/.test(pairUrl)) {
+    throw new Error(`Mac 页面没有拿到带令牌的配对地址：${pairUrl}`);
+  }
+  const phoneTarget = new URL(pairUrl);
+  phoneTarget.hostname = 'localhost';
+  const phoneUrl = phoneTarget.toString();
   procs.push(launchChrome({ debugPort: 9334, profileDir: '/tmp/phonemic-e2e-phone', url: phoneUrl, windowSize: '390,844' }));
   phone = await attach(9334, (u) => u.includes(`/j/${code}`));
   await waitFor(() => phone.eval('document.readyState === "complete" && !!document.querySelector("#start-btn")'), {

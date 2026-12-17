@@ -20,24 +20,31 @@ export type SignalPayload =
 
 export type ClientMessage =
   | { type: 'join'; role: 'host'; code: string; hostToken: string }
-  | { type: 'join'; role: 'phone'; code: string }
+  | { type: 'join'; role: 'phone'; code: string; phoneToken: string }
   | { type: 'signal'; data: SignalPayload }
   | { type: 'leave' };
 
-export type ServerErrorCode = 'bad-json' | 'bad-message' | 'not-found' | 'bad-token';
+export type ServerErrorCode =
+  | 'bad-json'
+  | 'bad-message'
+  | 'not-found'
+  | 'bad-token'
+  | 'in-use'
+  | 'rate-limited';
 
 export type ServerMessage =
   | { type: 'joined'; role: Role; code: string }
   | { type: 'peer-joined' }
   | { type: 'peer-left' }
   | { type: 'signal'; data: SignalPayload }
+  | { type: 'session'; code: string; url: string; qrSvg: string }
   | { type: 'error'; code: ServerErrorCode; message: string };
 
 /** POST /api/session 的响应 */
 export interface SessionResponse {
   code: string;
   hostToken: string;
-  /** 手机扫这个地址 → https://<lan-ip>:<port>/j/<code> */
+  /** 手机扫这个地址 → https://<lan-ip>:<port>/j/<code>?t=<一次性配对令牌> */
   url: string;
   qrSvg: string;
   lanIp: string;
